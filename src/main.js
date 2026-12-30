@@ -18,6 +18,7 @@ const delay=ms=>new Promise(r=>setTimeout(r,ms))
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const pick=list=>list[Math.floor(Math.random()*list.length)]
 const chapter=()=>body.dataset.scene
+const brand=$('.brand span'), daytimeBrand=brand.innerHTML
 let mascot, data, ctx, album, speechTimer, clicks=0, step=0
 const links=[['home','Lời chúc',Flower2],['tour','Miền ký ức',Orbit],['book','Sổ kỷ niệm',BookOpen],['gallery','Thư viện ảnh',Images],['letter','Lá thư',Mail],['end','Chương mới',Stars]]
 initAudio()
@@ -73,7 +74,7 @@ function gate(){
   <button class="lily" aria-label="Gọi ếch nhảy lên lá sen"></button>
   <div class="gatecopy">
   <div class="title-wrap">${starButton}<h1>A little surprise <em>for you...</em></h1><i>${icon(Sparkle)}</i></div>
-  <p>Món quà nhỏ mừng chị tui tốt nghiệp</p>
+  <p>Món quà nhỏ nhưng mong người nhận sẽ có được hạnh phúc thật to</p>
   <form autocomplete="off">
     <label class="pass">${icon(LockKeyhole)}<input id="password" aria-label="Password" placeholder="Nhập mật khẩu" type="password" autocapitalize="off" spellcheck="false" autocomplete="off" enterkeyhint="go" maxlength="64">
     <button id="eye" type="button" title="Hiện mật khẩu" aria-label="Hiện mật khẩu">${icon(Eye)}</button></label>
@@ -119,7 +120,7 @@ function gate(){
       const albumReady=import('./album.js').then(({createAlbum})=>album=createAlbum(ctx))
       document.title=data.title
       if(data.music!=='garden.mp3')ctx.music().then(changeMusic).catch(()=>{})
-      data.hero.slice(0,innerWidth<700?6:12).forEach(id=>ctx.url(id).catch(()=>{}))
+      homePhotos().slice(0,innerWidth<700?10:12).forEach(id=>ctx.url(id).catch(()=>{}))
       body.classList.add('unlocked')
       $('#speech').classList.remove('say')
       mascot.act('unlock');sfx('bell')
@@ -162,6 +163,7 @@ function go(name){
   toggle()
   $('#speech').classList.remove('say')
   body.dataset.scene=name
+  brand.innerHTML=name==='end'?'Mừng chị tui <strong>tốt nghiệp!</strong>':daytimeBrand
   menu.hidden=false
   nav.innerHTML=links.map(([n,label,i])=>`<button data-go="${n}" ${name===n?'aria-current="page"':''}>${icon(i)}${label}</button>`).join('')
   album.dispose()
@@ -186,6 +188,14 @@ function photo(id,cls,css=''){
   btn.onclick=()=>album.open(id)
   return btn
 }
+function homePhotos(){
+  const selected=[...new Set([data.cover,...data.hero,...data.photos.map(p=>p.id)])]
+  const byId=new Map(data.photos.map(p=>[p.id,p.category]))
+  const friends=selected.filter(id=>byId.get(id)==='Bạn bè')
+  const inner=selected.filter(id=>byId.get(id)!=='Bạn bè')
+  const chosen=[...inner.slice(0,6),...friends.slice(0,6)]
+  return [...new Set([...chosen,...selected])].slice(0,12)
+}
 function home(){
   scene.innerHTML=`<div class="orbit"></div><div class="greeting">
     <div class="mini">${icon(Flower2)} ${esc(data.date||'Ngày chị nhận bằng')} ${icon(Flower2)}</div>
@@ -194,14 +204,14 @@ function home(){
     <p>${esc(data.intro)}<br>${esc(data.wish)}</p>
     <button class="primary" data-go="tour">Cùng xem lại hôm ấy nhé ${icon(ArrowDown)}</button>
     </div>`
-  const positions=[[15,42,-10,17],[84,58,11,18],[18,77,8,13],[80,20,-8,14],[34,17,-5,9],[68,85,-7,11],[4,14,10,9],[98,31,13,11],[4,93,-13,12],[92,88,9,10],[37,90,-12,11],[60,9,8,10]]
-  const small=[[20,23,-10,31],[81,79,11,34],[16,80,8,24],[81,20,9,26],[49,15,-6,18],[46,88,-9,24]]
+  const positions=[[16,43,-10,15],[84,57,10,15],[21,72,7,14],[79,28,-8,14],[32,17,-7,8],[68,83,-6,8],[6,25,9,8],[94,32,10,7],[6,76,-10,8],[93,84,8,7],[38,89,-9,8],[62,11,8,6]]
+  const small=[[21,24,-8,26],[79,76,8,26],[22,76,6,26],[79,24,8,26],[50,22,-5,17],[50,79,5,17],[9,14,-10,14],[92,14,12,11],[91,89,9,14],[9,89,-10,11]]
+  const ids=homePhotos()
   const holder=$('.orbit')
   function paint(){
     holder.replaceChildren()
-    const mobile=innerWidth<740||innerHeight>innerWidth*1.1
+    const mobile=matchMedia('(max-aspect-ratio:4/5), (max-width:740px) and (orientation:portrait)').matches
     const list=mobile?small:positions
-    const ids=[data.cover,...data.hero.filter(x=>x!==data.cover)]
     list.forEach(([x,y,r,w],i)=>{
       let node=photo(ids[i%ids.length],'memory m'+i,`left:${x}%;top:${y}%;--angle:${r}deg;--w:${w}vw;--d:${i%3+1};--wait:-${i*1.29}s`)
       holder.append(node)
@@ -298,9 +308,8 @@ function letter(){
 function finale(){
   const epoch=step
   scene.innerHTML=`<div class="heartSky"></div>
-  <section class="last"><h1>${esc(data.ending)}</h1>
-  <p>${esc(data.finalWish)}</p>
-  <h2>Chúc mừng chị${data.recipient?' '+esc(data.recipient):''} tốt nghiệp!</h2>
+  <section class="last"><h1>${esc(data.finalWish)}</h1>
+  <h2>${esc(data.ending)}</h2>
   <div class="lastlinks"><button data-go="home">${icon(RotateCcw)} Xem lại hành trình</button>
   <button data-go="gallery">${icon(Images)} Xem toàn bộ ảnh</button>
   <button data-go="letter">${icon(Mail)} Đọc lại lá thư</button></div>

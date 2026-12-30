@@ -146,7 +146,7 @@ export function createAlbum(ctx) {
     const likes = Symbol('liked')
     const categories = new Set(list.map(cat))
     const first = ['Gia đình', 'Bạn bè'].filter(name => categories.has(name))
-    const options = [...new Set([null, ...first, likes, ...categories])]
+    const options = [...new Set([null, likes, ...first, ...categories])]
     let current = null
     let ids, entries
     const observer = new IntersectionObserver(changes => {
@@ -216,7 +216,16 @@ export function createAlbum(ctx) {
         filters.scrollTo({ left: button.offsetLeft - (filters.clientWidth - button.offsetWidth) / 2,
           behavior: reduced() ? 'instant' : 'smooth' })
       }, 'filter')
-      button.append(node('span', '', title))
+      if(choice==='Chân dung'){
+        const frog = node('img', 'portrait-icon')
+        frog.alt = ''
+        frog.src = './tiny.png'
+        button.classList.add('ag-portraits')
+        button.title = title
+        button.append(frog)
+      } else {
+        button.append(node('span', '', title))
+      }
       filters.append(button)
     }
     draw()

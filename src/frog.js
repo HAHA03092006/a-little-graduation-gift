@@ -203,7 +203,8 @@ function makeStudio(scene) {
   const body = group(rig,'Graduate')
   const robe = group(body,'Gown')
   // The two satin panels follow the chest and turn out toward the hem.
-  shade(ball(robe,0x1d2988,0,.662,.03,.833,.735,.652,40),
+  const gownRadius=.782
+  shade(ball(robe,0x1d2988,0,.662,.03,gownRadius,.735,.652,40),
     (x,y,z)=>.51*bell(x/1.36,(y-.61)/.46)+.42*bell(z/.71,(y+.596)/.54))
   const skyBlue = new T.Color(sky), paperWhite = new T.Color(ivory)
   function stole(s) {
@@ -213,7 +214,7 @@ function makeStudio(scene) {
       const t=.5-p.getY(i), u=p.getX(i), v=s*u
       const x = s*(.253+.189*t-.085*exp(-9*t)) + u*(.103+.018*t)
       const y = 1.172-.946*t+.034*v*t
-      const z = .065+.652*sqrt(max(.06,1-(x/.833)**2-((max(y,.58)-.662)/.735)**2))
+      const z = .065+.652*sqrt(max(.06,1-(x/gownRadius)**2-((max(y,.58)-.662)/.735)**2))
       p.setXYZ(i,x,y,z+.019*sin(t*4.62)+.017*cos(3.3*v)+.023*t*t)
       const band = t<.285||t>.858||(t>.783&&t<.818)
       c.copy(band?skyBlue:paperWhite)
@@ -406,7 +407,8 @@ function makeStudio(scene) {
   // A bell sleeve rotates with each forearm. The lighter woven band frames
   // the wide cuff while the fingers stay free for waving and clapping.
   const sleeve = new T.LatheGeometry([
-    [0,-1.45],[.12,-1.39],[.18,-1.25],[.203,-1.02],[.214,-.63],[.241,-.14],
+    [0,-1.488],[.071,-1.45],[.144,-1.378],[.194,-1.268],[.221,-1.149],
+    [.236,-1.01],[.241,-.822],[.243,-.61],[.247,-.14],
     [.249,.07],[.25,.085],[.262,.37],[.262,.385],[.26,.444],[.25,.517],
     [.211,.557],[.169,.538],[.153,.49],[.123,.21],[0,.21]
   ].map(([x,y])=>new T.Vector2(x,y)),32)
@@ -426,7 +428,7 @@ function makeStudio(scene) {
     for (let j=-1; j<=1; j++) {
       ball(hand,green,(-.119+.043*abs(j))*s,j*.089,.031,.098,.075,.09).rotation.z=s*j*-.255
     }
-    return {arm,hand,s,shoulder:V(.664*s,.823,.301)}
+    return {arm,hand,s,shoulder:V(.689*s,.889,.301)}
   })
 
   // Each fixed group of clay pieces shares a vertex-coloured mesh. Animated

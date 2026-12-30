@@ -145,6 +145,8 @@
   transition: background .2s;
 }
 .ag-filter svg { width: 16px; height: 16px; color: var(--ag-rose) }
+.ag-filters .ag-filter.ag-portraits { padding: 0 9px }
+.ag-portrait-icon { display: block; width: 39px; height: 39px; object-fit: contain }
 .ag-filters .ag-filter[aria-pressed="true"] {
   background: #d8ead4;
   border-color: #55836069;

@@ -166,7 +166,7 @@ function spreads() {
     panel.append(title)
     for (const [j,text] of ['Tên trang','Ghi chú','Mã ảnh (' + (page.length - 2) + ' ảnh)'].entries()) {
       const label = document.createElement('label')
-      const input = document.createElement('input')
+      const input = document.createElement(j === 1 ? 'textarea' : 'input')
       input.value = j === 2 ? page.slice(2).join(', ') : page[j]
       input.oninput = () => {
         if (j === 2) page.splice(2,page.length - 2,...list(input.value))
