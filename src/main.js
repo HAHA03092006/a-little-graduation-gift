@@ -25,10 +25,10 @@ function toggle(open=false){
   menu.innerHTML=icon(open?X:Menu)
   menu.setAttribute('aria-expanded',String(open));nav.hidden=!open
 }
-menu.onclick=()=>toggle(nav.hidden)
+menu.onclick=e=>{e.stopPropagation();toggle(nav.hidden)}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')toggle()})
 document.addEventListener('click',e=>{
-  if(!e.target.closest('nav,#menu'))toggle()
+  if(!nav.hidden&&!e.composedPath().includes(nav)&&!e.composedPath().includes(menu))toggle()
   let next=e.target.closest('[data-go]')?.dataset.go
   if(next&&data)go(next)
   if(e.target.closest('button,a,form,input,nav,dialog'))return
@@ -70,6 +70,7 @@ frog.onclick=e=>{
 const starButton=`<button class="secret" aria-label="Ngôi sao nhỏ">${icon(Sparkle)}</button>`
 function gate(){
   scene.innerHTML=`<section class="gate">
+  <button class="lily" aria-label="Gọi ếch nhảy lên lá sen"></button>
   <div class="gatecopy">
   <div class="title-wrap">${starButton}<h1>A little surprise <em>for you...</em></h1><i>${icon(Sparkle)}</i></div>
   <p>Có một món quà nhỏ đang chờ cậu mở đó!</p>
@@ -80,6 +81,10 @@ function gate(){
     <div id="error" role="status"></div>
   </form></div></section>`
   $('.secret').onclick=()=>{speak('Mong hôm nay cậu sẽ mỉm cười thật nhiều!');burst();sfx('bell')}
+  $('.lily').onclick=e=>{
+    mascot.act('jump');sfx('hop');ripple(e.clientX,e.clientY)
+    if(!reduced.matches)$('#mascot').animate([{translate:'-50% 0'},{translate:'-68% -5%'},{translate:'-50% 0'}],{duration:950,easing:'ease-in-out'})
+  }
   const input=$('#password'), eye=$('#eye'), form=$('form'), error=$('#error')
   let failures=0, lock=0
   eye.onclick=()=>{
@@ -202,7 +207,12 @@ function home(){
     })
   }
   paint()
-  const observer=new ResizeObserver(()=>{if(!holder.isConnected){observer.disconnect();return}paint()})
+  let lastWidth=innerWidth, lastHeight=innerHeight
+  const observer=new ResizeObserver(()=>{
+    if(!holder.isConnected){observer.disconnect();return}
+    if(lastWidth===innerWidth&&lastHeight===innerHeight)return
+    lastWidth=innerWidth;lastHeight=innerHeight;paint()
+  })
   observer.observe(holder)
   let handle=e=>{if(chapter()!=='home')return;if(e.deltaY>25){scene.onwheel=null;go('tour')}}
   scene.onwheel=handle
@@ -260,6 +270,9 @@ function letter(){
   </section>`
   const node=$('.letters')
   node.append(photo(data.cover,'print'),photo(data.favorite.at(-1),'print second'))
+  let hold
+  $('.envelope').onpointerdown=e=>{hold=setTimeout(()=>{burst(e.clientX,e.clientY,'hearts');sfx('bell')},610)}
+  $('.envelope').onpointerup=$('.envelope').onpointercancel=$('.envelope').onpointerleave=()=>clearTimeout(hold)
   async function read(){
     if(node.classList.contains('opening'))return
     node.classList.add('opening');sfx('paper');softer();mascot.act('read')

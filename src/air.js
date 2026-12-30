@@ -10,6 +10,21 @@ function resize(){
   cvs.width=W*scale;cvs.height=H*scale
   context.setTransform(scale,0,0,scale,0,0)
 }
+// Hai cánh mỏng gập quanh thân, đường bay giữ ở sát hai bờ.
+function wings(g,t,x,y,angle,tone,size){
+  g.save();g.translate(x,y);g.rotate(angle);g.scale(size,size)
+  g.fillStyle='#7a532b'
+  g.beginPath();g.ellipse(0,0,1.3,6,0,0,tau);g.fill()
+  for(const side of [-1,1]){
+    g.save();g.scale(side*(.18+.8*Math.abs(Math.cos(t*5.4))),1)
+    g.fillStyle=tone;g.strokeStyle='#986332b3';g.lineWidth=.65
+    g.beginPath();g.moveTo(0,-3);g.bezierCurveTo(20,-21,18,-3,9,1)
+    g.bezierCurveTo(15,10,2,11,0,1);g.closePath();g.fill();g.stroke()
+    g.fillStyle='#fff4bb';g.beginPath();g.ellipse(10,-5,2,1.2,-.8,0,tau);g.fill()
+    g.restore()
+  }
+  g.restore()
+}
 addEventListener('resize',resize);resize()
 const colors=['#fff6b4','#fffcef','#ffadae','#d9b7ff','#ffa1c0','#b3ffda']
 export function burst(x=W/2,y=H*.46,mode='confetti'){
@@ -40,6 +55,10 @@ function draw(ms){
     lastRipple=ms
     const b=document.querySelector('#frog').getBoundingClientRect()
     ripple(b.left+b.width/2,b.top+b.height*.866)
+  }
+  if(scene==='gate'&&!reduce.matches){
+    wings(g,t,W*(.147+Math.sin(t*.32)*.077),H*(.32+Math.cos(t*.61)*.062),.55*Math.sin(t*.8),'#ffbb5f',W>740?1:.63)
+    wings(g,t+2,W*(.855+Math.sin(t*.41)*.066),H*(.465+Math.cos(t*.48)*.081),-.7*Math.cos(t*.84),'#ffbbb3',W>740?1.06:.67)
   }
   for(const p of flecks){
     if(!reduce.matches){p.y+=dt*p.v*(p.kind===0?.027:-.006);p.y=(p.y+1)%1}

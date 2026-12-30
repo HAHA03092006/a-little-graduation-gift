@@ -118,6 +118,7 @@ function qrDrawing(symbol, icon, transparent=false, bare=false) {
 async function verify(buf, url, width) {
   const {data:rgba,info} = await sharp(buf).flatten({background:cream}).resize({width}).ensureAlpha().raw().toBuffer({resolveWithObject:true})
   const result = jsQR(new Uint8ClampedArray(rgba),info.width,info.height,{inversionAttempts:'dontInvert'})
+  if(process.argv.includes('--debug')) console.log(info.width,info.height,info.channels,Boolean(result),result?.data===url)
   return result?.data === url
 }
 
@@ -140,16 +141,16 @@ async function qrCard(browser) {
     const card = await screenshot(browser,{
       width:1200,height:1600,
       css:`
-      .photo{height:725px;background-size:cover;mask-image:linear-gradient(black 0 66%,transparent 100%)}
-      .shadow{width:325px;height:47px;left:438px;top:465px}
-      .frog,.reflection{left:376px;top:72px;width:448px;height:427px}
+      .photo{height:650px;background-size:cover;mask-image:linear-gradient(black 0 66%,transparent 100%)}
+      .shadow{width:325px;height:47px;left:438px;top:415px}
+      .frog,.reflection{left:396px;top:62px;width:408px;height:387px}
       .star:nth-of-type(4),.star:nth-of-type(5),.star:nth-of-type(6),.star:nth-of-type(7){left:330px!important}
       .outline{position:absolute;inset:28px;border:3px solid #fffcec;border-radius:45px;box-shadow:0 0 0 1px #73a1817a,inset 0 0 0 1px #73a1817a}
-      .heading{position:absolute;top:575px;width:100%}
+      .heading{position:absolute;top:485px;width:100%}
       .overline{font-size:22px;letter-spacing:.32em}
       h1{font:650 99px/1.3 Dancing;letter-spacing:-.03em;transform:rotate(-3deg);margin:8px auto 4px}
-      .code{position:absolute;left:287px;top:818px;width:626px;height:626px;border-radius:35px;border:2px solid #9cb194;box-shadow:0 10px 28px #214f3d0b}
-      .caption{position:absolute;top:1480px;width:100%;font:600 20px/1.4 Be;letter-spacing:.1em;color:#446752}
+      .code{position:absolute;left:220px;top:710px;width:760px;height:760px;border-radius:35px;border:2px solid #9cb194;box-shadow:0 10px 28px #214f3d0b}
+      .caption{position:absolute;top:1495px;width:100%;font:600 22px/1.4 Be;letter-spacing:.1em;color:#446752}
       `,
       html:`${scene()}<div class="outline"></div><div class="heading"><p class="overline">Happy Graduation</p><h1>A little surprise for you!</h1>${heart}</div>
         <img class="code" alt="QR" src="${embedded}"><p class="caption">Cậu quét mã để mở quà nhé!</p>`
@@ -157,7 +158,7 @@ async function qrCard(browser) {
     let valid=true
     // Kiểm tra cả bản SVG bằng bộ kết xuất độc lập với Chrome.
     for (const bytes of [Buffer.from(vector),plain,transparent,card]) {
-      if (!await verify(bytes,target,980) || !await verify(bytes,target,540)) {valid=false;break}
+      for(const width of [980,540]) if(!await verify(bytes,target,width)) valid=false
     }
     if (!valid) continue
     for (const [name,content] of Object.entries({'QR.svg':vector,'QR.png':plain,'QR-transparent.png':transparent,'Card.png':card})) {
