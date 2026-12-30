@@ -36,6 +36,7 @@ body[data-scene="home"] .atmosphere{background:radial-gradient(ellipse at center
 .spread2 .left .tape,.spread3 .right .tape,.spread4 .left .tape{rotate:3deg}
 .spread2 .right .tape,.spread4 .right .tape{rotate:-5deg}
 .spread3 .left .stamp{display:none}
+.spread3 .left h2{margin:clamp(17px,3dvh,32px) auto 0}
 .pages{gap:22px;margin-top:clamp(18px,4dvh,42px);font-size:14px;font-weight:600}
 .text-link{margin:10px auto 0;min-height:42px;gap:8px;font-weight:600;font-size:14px;border-bottom:1px solid #28543866}
 .text-link:hover{color:#ae5735}

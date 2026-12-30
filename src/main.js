@@ -5,7 +5,7 @@ import '@fontsource/be-vietnam-pro/400.css'
 import '@fontsource/be-vietnam-pro/500.css'
 import '@fontsource/be-vietnam-pro/600.css'
 import './style.css'
-import {createElement,Eye,EyeOff,LockKeyhole,Gift,Maximize,Minimize,Menu,X,ArrowRight,ArrowLeft,ArrowDown,BookOpen,Mail,Images,Orbit,Flower2,Heart,Sparkle,RotateCcw,MailOpen,ChevronLeft,ChevronRight,Stars} from 'lucide'
+import {createElement,Eye,EyeOff,LockKeyhole,Gift,Maximize,Minimize,Menu,X,ArrowRight,ArrowLeft,ArrowDown,BookOpen,Mail,Images,Orbit,Flower2,Sparkle,RotateCcw,MailOpen,ChevronLeft,ChevronRight,Stars} from 'lucide'
 import {unlock} from './vault.js'
 import {burst,night,ripple} from './air.js'
 import {initAudio,changeMusic,score,softer,sfx} from './sound.js'
@@ -61,11 +61,11 @@ frog.onclick=e=>{
   clicks++
   let b=frog.getBoundingClientRect()
   if(clicks%5===0){
-    mascot.act('flower');speak('Bó hoa này gửi tặng chị!');burst(b.x+b.width*.5,b.y+b.height*.5,'hearts');sfx('bell');return
+    mascot.act('flower');speak('Hoa mừng chị tốt nghiệp đây!');burst(b.x+b.width*.5,b.y+b.height*.5);sfx('bell');return
   }
   mascot.act(e.clientY<b.top+b.height*.25&&e.clientY!==0?'hat':pick(['wave','jump','clap','heart']))
   sfx('hop')
-  speak(pick(data?.frog?.length?data.frog:['Chị ơi, có thư này!','Có người nhờ Ếch giữ bí mật cho đến khi chị mở quà đấy.','Chị đoán xem trong thư có gì nào?']))
+  speak(pick(data?.frog?.length?data.frog:['Chị ơi, có thư này!','Mũ Ếch có bị lệch không chị?','Chào chị tân cử nhân!']))
 }
 const starButton=`<button class="secret" aria-label="Ngôi sao nhỏ">${icon(Sparkle)}</button>`
 function gate(){
@@ -73,19 +73,20 @@ function gate(){
   <button class="lily" aria-label="Gọi ếch nhảy lên lá sen"></button>
   <div class="gatecopy">
   <div class="title-wrap">${starButton}<h1>A little surprise <em>for you...</em></h1><i>${icon(Sparkle)}</i></div>
-  <p>Em có một món quà nhỏ mừng chị tốt nghiệp.</p>
+  <p>Món quà nhỏ mừng chị tui tốt nghiệp</p>
   <form autocomplete="off">
     <label class="pass">${icon(LockKeyhole)}<input id="password" aria-label="Password" placeholder="Nhập mật khẩu" type="password" autocapitalize="off" spellcheck="false" autocomplete="off" enterkeyhint="go" maxlength="64">
     <button id="eye" type="button" title="Hiện mật khẩu" aria-label="Hiện mật khẩu">${icon(Eye)}</button></label>
-    <button class="primary unlock" type="submit">${icon(Gift)} <span>Mở quà</span></button>
+    <button class="primary unlock" type="submit">${icon(Gift)} <span>Okee, gooo</span></button>
     <div id="error" role="status"></div>
   </form></div></section>`
-  $('.secret').onclick=()=>{speak('Mong hôm nay chị có thêm một lý do để cười!');burst();sfx('bell')}
+  $('.secret').onclick=()=>{speak('Pháo giấy mừng chị ra trường nè!');burst();sfx('bell')}
   $('.lily').onclick=e=>{
     mascot.act('jump');sfx('hop');ripple(e.clientX,e.clientY)
     if(!reduced.matches)$('#mascot').animate([{translate:'-50% 0'},{translate:'-68% -5%'},{translate:'-50% 0'}],{duration:950,easing:'ease-in-out'})
   }
   const input=$('#password'), eye=$('#eye'), form=$('form'), error=$('#error')
+  const buttonLabel=$('.unlock span').textContent
   let failures=0, lock=0
   eye.onclick=()=>{
     let show=input.type==='password'
@@ -129,7 +130,7 @@ function gate(){
     }catch(err){
       data=null;body.classList.remove('unlocked');mascot.act('idle')
       error.textContent=/^(Chị|Cần|Chưa)/.test(err.message)?err.message:'Kết nối bị gián đoạn. Chị thử lại nhé.'
-    }finally{button.disabled=false;button.querySelector('span').textContent='Mở quà'}
+    }finally{button.disabled=false;button.querySelector('span').textContent=buttonLabel}
   }
 }
 async function start(){
@@ -261,17 +262,17 @@ function book(){
 }
 function letter(){
   scene.innerHTML=`<section class="letters">
-    <h1>Chị ơi, em có vài dòng gửi chị…</h1>
+    <h1>Vài dòng gửi chị cử nhân</h1>
     <div class="desk"></div>
     <button class="envelope" aria-label="Nhấn để mở thư">
-      <i class="insert"></i><i class="pocket"></i><i class="lid"></i><span class="seal">${icon(Heart)}</span>
+      <i class="insert"></i><i class="pocket"></i><i class="lid"></i><span class="seal">${icon(Flower2)}</span>
     </button>
     <button class="primary read">${icon(MailOpen)} Nhấn để mở thư</button>
   </section>`
   const node=$('.letters')
   node.append(photo(data.cover,'print'),photo(data.favorite.at(-1),'print second'))
   let hold
-  $('.envelope').onpointerdown=e=>{hold=setTimeout(()=>{burst(e.clientX,e.clientY,'hearts');sfx('bell')},610)}
+  $('.envelope').onpointerdown=e=>{hold=setTimeout(()=>{burst(e.clientX,e.clientY);sfx('bell')},610)}
   $('.envelope').onpointerup=$('.envelope').onpointercancel=$('.envelope').onpointerleave=()=>clearTimeout(hold)
   async function read(){
     if(node.classList.contains('opening'))return
@@ -284,7 +285,7 @@ function letter(){
     paper.className='note'
     paper.innerHTML=`<div class="noteHead">${icon(MailOpen)}<button class="skip text-link">Hiện toàn bộ thư ${icon(ArrowDown)}</button></div>
     ${lines.map((x,i)=>`<p style="--delay:${i*1.48}s">${esc(x)}</p>`).join('')}
-    <address style="--delay:${lines.length*1.48}s">${esc(data.signature)}${data.sender?'<br>'+esc(data.sender):''}</address>
+    <address style="--delay:${lines.length*1.48}s">${[data.signature,data.sender].filter(Boolean).map(esc).join('<br>')}</address>
     <button data-go="end" class="primary">Đến chương tiếp theo ${icon(ArrowRight)}</button>`
     node.append(paper);scene.scrollLeft=0;scene.scrollTop=0
     const finish=()=>{paper.classList.add('all');paper.querySelector('.skip').hidden=true}

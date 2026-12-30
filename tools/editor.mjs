@@ -84,7 +84,7 @@ function validate(next) {
   }
   result.cover = ids([next.cover], 1, 1)[0]
   result.hero = ids(next.hero, 12, 20)
-  result.favorite = ids(next.favorite, 2, 120)
+  result.favorite = ids(next.favorite, 2, pool.size)
   if (!Array.isArray(next.photos) || next.photos.length !== pool.size) fail('Kiểm tra số ảnh trong thư viện.')
   ids(next.photos.map(p => p.id), pool.size, pool.size)
   result.photos = next.photos.map(p => {

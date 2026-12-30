@@ -144,7 +144,9 @@ export function createAlbum(ctx) {
     root.addEventListener('scroll', () => root.classList.toggle('ag-scrolled', root.scrollTop > 32), {passive:true})
 
     const likes = Symbol('liked')
-    const options = [null, likes, ...new Set(list.map(cat))]
+    const categories = new Set(list.map(cat))
+    const first = ['Gia đình', 'Bạn bè'].filter(name => categories.has(name))
+    const options = [...new Set([null, ...first, likes, ...categories])]
     let current = null
     let ids, entries
     const observer = new IntersectionObserver(changes => {
@@ -179,7 +181,7 @@ export function createAlbum(ctx) {
 
     function recount() {
       const liked = all.filter(id => hearts.has(id)).length
-      filters.children[1].lastChild.textContent = 'Yêu thích (' + liked + ')'
+      filters.children[options.indexOf(likes)].lastChild.textContent = 'Yêu thích (' + liked + ')'
       count.textContent = ids.length + ' ảnh'
     }
 

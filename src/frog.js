@@ -13,7 +13,8 @@ const mix = (a, b, t) => a + (b - a) * t
 const pulse = (t, a, b, c, d) => smooth(a,b,t) * (1 - smooth(c,d,t))
 const bell = (x, y) => exp(-x*x-y*y)
 const sides = [-1,1]
-const white = 0xfff9e4, gold = 0xf6b646, ink = 0x302130, navy = 0x29283e
+const white = 0xfff9e4, gold = 0xffc124, ink = 0x302130, navy = 0x142780
+const royal = 0x234dd7, sky = 0x18b3ff, ivory = 0xfffdf0
 const pink = 0xff8290, blush = 0xffa699, green = 0x96d573
 
 // Model space: up = Y, face forward = +Z. Unit distances are relative to the head.
@@ -121,7 +122,7 @@ function makeStudio(scene) {
     return solid(parent,new RoundedBoxGeometry(w,h,d,2,r),color,x,y,z)
   }
   const glint = new T.MeshBasicMaterial({color:0xfffef3})
-  const silk = new T.MeshStandardMaterial({color:gold,metalness:.24,roughness:.46})
+  const silk = new T.MeshStandardMaterial({color:gold,metalness:.10,roughness:.37,emissive:0x402200})
   const shadow = new T.Color(0x398468), stem = 0x549764
   const rig = group(scene,'Froggy the Graduate')
 
@@ -201,12 +202,32 @@ function makeStudio(scene) {
 
   const body = group(rig,'Graduate')
   const robe = group(body,'Gown')
-  const contact = (x,y,z)=>.63*bell(x/1.36,(y-.588)/.46)+.40*bell(z/.71,(y+.596)/.54)
-  shade(ball(body,0x78bf6e,0,.64,.03,.777,.765,.61,36),contact)
-  const belly = shade(ball(body,0xffefb8,0,.592,.292,.628,.649,.418,32),contact)
-  shade(ball(robe,navy,0,.661,.032,.819,.773,.659,36),contact)
+  // The two satin panels follow the chest and turn out toward the hem.
+  shade(ball(robe,0x1d2988,0,.662,.03,.833,.735,.652,40),
+    (x,y,z)=>.51*bell(x/1.36,(y-.61)/.46)+.42*bell(z/.71,(y+.596)/.54))
+  const skyBlue = new T.Color(sky), paperWhite = new T.Color(ivory)
+  function stole(s) {
+    const fabric = new T.PlaneGeometry(2,1,12,48)
+    const p = fabric.attributes.position, rgb = new Float32Array(3*p.count)
+    for (let i=0;i<p.count;i++) {
+      const t=.5-p.getY(i), u=p.getX(i), v=s*u
+      const x = s*(.253+.189*t-.085*exp(-9*t)) + u*(.103+.018*t)
+      const y = 1.172-.946*t+.034*v*t
+      const z = .065+.652*sqrt(max(.06,1-(x/.833)**2-((max(y,.58)-.662)/.735)**2))
+      p.setXYZ(i,x,y,z+.019*sin(t*4.62)+.017*cos(3.3*v)+.023*t*t)
+      const band = t<.285||t>.858||(t>.783&&t<.818)
+      c.copy(band?skyBlue:paperWhite)
+        .multiplyScalar((1-.35*bell(t/.263,0))*(1-.27*abs(v)**6))
+        .toArray(rgb,3*i)
+    }
+    fabric.setAttribute('color',new T.BufferAttribute(rgb,3))
+    fabric.computeVertexNormals()
+    solid(robe,fabric,paintMat)
+  }
+  cord(robe,0x12164f,.023,[[0,.15,.511],[0,.57,.683],[0,.864,.66],[0,1.098,.51]])
+  ball(robe,silk,0,.886,.692,.034,.034,.021)
   for (const s of sides) {
-    cord(robe,silk,.054,[[0,.544,.69],[.365*s,.734,.626],[.63*s,.967,.37]])
+    stole(s)
     shade(ball(body,0x65ad62,.668*s,.295,.118,.372,.342,.468,24),
       (x,y,z)=>.53*bell((s*x+.63)/.9,(y-.25)/1.16)+.49*bell((y+.26)/.56,(z-.95)/.42)+.5*smooth(-.39,-.96,y))
     const foot = group(body,'Webbed foot',.682*s,.147,.573)
@@ -257,24 +278,24 @@ function makeStudio(scene) {
   const cap = group(head,'Mortarboard',-.067,.867,-.068)
   const band = solid(cap,new T.CylinderGeometry(.668,.568,.339,56),navy,0,.028,0)
   band.scale.z=.9
-  for (const [r,y,col] of [[.577,-.121,0x413c56],[.586,-.092,gold]]) {
+  for (const [r,y,col] of [[.577,-.121,royal],[.586,-.092,gold]]) {
     const trim=solid(cap,new T.TorusGeometry(r,.013,8,56),col,0,y,0)
     trim.rotation.x=PI/2
     trim.scale.y=.9
   }
   const board = group(cap,'Velvet',0,.236,0)
   board.rotation.y=.696
-  rounded(board,navy,1.666,.119,1.666,.044,0,0,0)
-  rounded(board,0x555069,1.665,.026,1.665,.012,0,-.011,0)
-  ball(cap,0x48445d,0,.315,0,.083,.045,.083)
-  cord(cap,silk,.021,[[0,.312,.012],[.482,.319,.079],[1.044,.311,.088],[1.143,.287,.099],[1.187,.22,.117]])
+  rounded(board,0x172e9b,1.666,.119,1.666,.044,0,0,0)
+  rounded(board,royal,1.669,.026,1.669,.012,0,-.011,0)
+  ball(cap,royal,0,.315,0,.083,.045,.083)
+  cord(cap,silk,.023,[[0,.312,.012],[.482,.319,.079],[1.044,.311,.088],[1.143,.287,.099],[1.187,.22,.117]])
   const tassel = group(cap,'Golden tassel',1.187,.225,.117)
-  cord(tassel,silk,.023,[[0,.005,0],[.046,-.119,.04],[.048,-.328,.07],[.042,-.45,.075]])
-  ball(tassel,0xffcd55,.042,-.45,.075,.064,.072,.064)
-  ball(tassel,0xb57628,.042,-.515,.075,.068,.025,.068)
+  cord(tassel,silk,.026,[[0,.005,0],[.046,-.119,.04],[.048,-.328,.07],[.042,-.45,.075]])
+  ball(tassel,0xffdb59,.042,-.45,.075,.072,.077,.072)
+  ball(tassel,0xd58817,.042,-.515,.075,.078,.025,.078)
   for(let i=0;i<9;i++) {
     const a = i*2*PI/9
-    const t = ball(tassel,i%2?silk:0xffcf59,.044+.054*cos(a),-.646,.072+.054*sin(a),.04,.149,.04)
+    const t = ball(tassel,i%2?silk:0xffdb42,.044+.062*cos(a),-.665,.072+.062*sin(a),.045,.166,.045)
     t.rotation.set(-.199*sin(a),0,.199*cos(a))
   }
   flower(cap,-.162,.008,.546,.114,white).rotation.set(-.163,-.23,.04)
@@ -326,34 +347,86 @@ function makeStudio(scene) {
   const hug = group(body,'Big heart',0,.642,.958)
   emboss(hug,heart,0xff7889,.085,.122,0,0,-.068)
   ball(hug,0xffbdb6,-.295,.242,.136,.081,.047,.023).rotation.z=.46
-  const bouquet = group(body,'Bouquet',0,.576,.946)
+  const bouquet = group(body,'Bouquet',0,.516,.963)
   for (const s of sides) {
-    const paper = solid(bouquet,new T.CylinderGeometry(.297,.089,.633,14),s===1?0xf0b082:0xffda9e,.108*s,-.042,-.02)
+    const paper = solid(bouquet,new T.CylinderGeometry(.248,.082,.49,18),s===1?0xecaa7c:0xffd39a,.096*s,-.084,-.03)
     paper.rotation.z=-s*.32
     paper.scale.z=.71
-    const leaf = ball(bouquet,stem,.443*s,.298,-.039,.103,.283,.059)
-    leaf.rotation.z=-s*.838
-    ball(bouquet,0xff8697,s*.101,-.206,.184,.154,.085,.054).rotation.z=.351*s
-    cord(bouquet,0xe37376,.034,[[.018*s,-.218,.194],[.082*s,-.332,.184],[.148*s,-.453,.161]])
+    ball(bouquet,0xff94a3,s*.104,-.162,.162,.148,.078,.059).rotation.z=.347*s
+    cord(bouquet,0xe37376,.029,[[.018*s,-.163,.184],[.092*s,-.256,.18],[.166*s,-.342,.16]])
   }
-  ball(bouquet,pink,0,-.213,.229,.081)
-  flower(bouquet,-.09,.469,-.132,.229,white).rotation.x=-.51
-  flower(bouquet,-.333,.278,.152,.211,0xffb7c4).rotation.y=-.39
-  flower(bouquet,.322,.302,.069,.242,white).rotation.y=.423
-  flower(bouquet,.022,.244,.213,.246,0xffc5cc,3).rotation.x=-.44
-  flower(bouquet,.187,.44,-.079,.18,0xffef87).rotation.x=-.52
-  flower(bouquet,-.468,.402,-.071,.138,white).rotation.y=-.24
+  ball(bouquet,pink,0,-.166,.208,.077)
+  // Baby's breath. Each spray branches from one stem. Five cupped petals
+  // surround a tiny butter-coloured centre. Small closed buds break up the rim.
+  const petal = paint(new T.SphereGeometry(1,8,5),(c,x,y)=>{
+    c.setHex(0xfff9ed).multiplyScalar(.74+.36*smooth(-1,.46,y))
+  })
+  function sprig(x,y,z,angle,r) {
+    const origin = V(.041*x,-.101,.04)
+    const fork = V(x*.726,y*.619,z*.684)
+    function stalk(a,b,d,color=stem) {
+      const center=a.clone().lerp(b,.5)
+      ball(bouquet,color,center.x,center.y,center.z,d,d,.5*a.distanceTo(b)+.011,8)
+        .quaternion.setFromUnitVectors(V(0,0,1),b.clone().sub(a).normalize())
+    }
+    stalk(origin,fork,.013)
+    for (const s of sides) {
+      ball(bouquet,s===1?stem:0x83b976,fork.x+s*.037,fork.y-.015,fork.z,.036,.117,.018,9)
+        .rotation.z=.6*x-s*.667
+    }
+    for (let i=0;i<6;i++) {
+      const a = angle+1.255*i, offset = i===5?0:(1.07+.178*sin(a*3))*r
+      const bud = V(x+sin(a)*offset,y+cos(a)*offset,z+(i===5?.064:.028*sin(a*1.838)))
+      stalk(fork,bud,.007)
+      if (i===3||i===1) {
+        ball(bouquet,ivory,bud.x,bud.y,bud.z,r*.36,r*.405,r*.331,8)
+        continue
+      }
+      const f=group(bouquet,'Gypsophila',bud.x,bud.y,bud.z)
+      f.rotation.set(-.364+.324*sin(a),.348*cos(a)+.427*x,a)
+      f.scale.setScalar((i===5?.931:.628+.134*cos(a*2))*r)
+      for(let k=0;k<5;k++){
+        const theta=2*PI*k/5
+        const p=solid(f,petal,paintMat,.449*sin(theta),.449*cos(theta),0)
+        p.rotation.set(.315,0,-theta,'ZXY')
+        p.scale.set(.377,.532,.312)
+      }
+      ball(f,0xffdd89,0,0,.218,.237,.237,.193,8)
+    }
+  }
+  for(const args of [
+    [-.422,.283,-.013,.421,.088],[-.283,.392,-.011,1.733,.082],
+    [-.078,.456,-.048,.804,.091],[.138,.418,-.04,.508,.079],
+    [.343,.352,-.046,.518,.082],[.447,.226,.024,2.148,.071],
+    [-.234,.264,.13,1.642,.079],[.281,.233,.151,2.317,.084],
+    [.067,.306,.126,.034,.077],[-.101,.187,.187,.417,.096],
+    [.126,.166,.197,1.421,.081]
+  ]) sprig(...args)
 
+  // A bell sleeve rotates with each forearm. The lighter woven band frames
+  // the wide cuff while the fingers stay free for waving and clapping.
+  const sleeve = new T.LatheGeometry([
+    [0,-1.45],[.12,-1.39],[.18,-1.25],[.203,-1.02],[.214,-.63],[.241,-.14],
+    [.249,.07],[.25,.085],[.262,.37],[.262,.385],[.26,.444],[.25,.517],
+    [.211,.557],[.169,.538],[.153,.49],[.123,.21],[0,.21]
+  ].map(([x,y])=>new T.Vector2(x,y)),32)
+  const navyCloth=new T.Color(navy), blueTrim=new T.Color(royal)
+  paint(sleeve,(c,x,y,z)=>{
+    const inner = y>.175 && x*x+z*z<.038
+    c.copy(y>.075&&y<.38?blueTrim:navyCloth).multiplyScalar(inner?.285:1-.28*smooth(-.66,-1.3,y))
+  })
+  sleeve.rotateX(PI/2)
   const paws = sides.map(s=>{
-    const arm = shade(ball(body,0x80c568,0,0,0,.145,.145,.26,24),
-      (x,y,z)=>.49*smooth(-.22,-.86,z)+.37*smooth(.25,.83,z))
+    const arm = group(body,'Sleeve')
+    solid(arm,sleeve,paintMat)
+    ball(arm,0x81c56a,0,0,.68,.137,.137,.408,24)
     const hand = group(body,'Paw')
     shade(ball(hand,green,0,0,0,.166,.173,.123,20),
       (x,y,z)=>.41*smooth(.02,-.82,s*x)+.27*smooth(.1,-.9,z))
     for (let j=-1; j<=1; j++) {
       ball(hand,green,(-.119+.043*abs(j))*s,j*.089,.031,.098,.075,.09).rotation.z=s*j*-.255
     }
-    return {arm,hand,s,shoulder:V(.655*s,.737,.348)}
+    return {arm,hand,s,shoulder:V(.664*s,.823,.301)}
   })
 
   // Each fixed group of clay pieces shares a vertex-coloured mesh. Animated
@@ -421,7 +494,7 @@ function makeStudio(scene) {
     const closed = max(doze,blink)
     const mood = clamp(1.6*happy+shock)
     const hold = max(flower,heart,clap)
-    const dress = max(hold,wave,key('hat')?soft:0)
+    const present = .817+.183*max(read,open)
     const tilt = .024*sin(.943*clock)
     body.position.set(0,.642*height+.152*shock,0)
     body.scale.set(1+.576*sink,1+breath-sink+.049*height,1+.471*sink)
@@ -442,13 +515,10 @@ function makeStudio(scene) {
     cap.position.set(-.067-.26*lift,.867+lift*1.008,-.068)
     cap.rotation.set(.117+lift*.262,.066+lift*.686,.091+lift*.534)
     tassel.rotation.z = .134+.066*sin(clock*2.56)+.163*sin(t*14)*max(lift,wave)+.37*lift
-    robe.visible = dress>.02
-    robe.scale.setScalar(.88+.12*dress)
-    belly.visible = dress<.893
     letter.visible = hold < .994
-    letter.scale.setScalar(1-.997*hold)
+    letter.scale.setScalar(present*(1-.997*hold))
     letter.rotation.set(-.118-.332*read,0,-.038+.053*sin(2*clock)*read-.17*wave)
-    letter.position.set(-.114*wave,.622+.046*read+.085*open,.905+.097*read+.2*open)
+    letter.position.set(-.114*wave,.486+.182*read+.221*open,.905+.097*read+.2*open)
     flap.rotation.x = -3.31*read-2.77*open
     note.visible = read>.5
     note.position.y = .196*read
@@ -464,14 +534,15 @@ function makeStudio(scene) {
     for (const {arm,hand,s,shoulder} of paws) {
       const hi = s===1?wave:0
       const clapIn = clap*(.208+.224*cos(t*15.2))
-      const x = (.635-.191*heart-.296*flower-clapIn+.551*hi+.129*sin(t*13)*hi)*s-.099*wave
-      const y = .584-.025*s+.035*read+.677*hi+.047*clap+.085*open
+      const inset=(1-present)*(1-max(hold,hi))
+      const x = (.635-.508*inset-.191*heart-.296*flower-clapIn+.551*hi+.129*sin(t*13)*hi)*s-.099*wave
+      const y = .584-.62*inset-.025*s+.035*read+.677*hi+.047*clap+.085*open
       const z = 1.032+.164*open+.078*read-.431*hi+.054*heart-.061*clap+.095*flower
       hand.position.set(x,y,z)
       hand.rotation.z = s*.147+hi*(-1.61+.454*sin(t*13))
       hand.rotation.y = s*.412-.566*hi
       arm.position.copy(shoulder).lerp(hand.position,.5)
-      arm.scale.z = .098+shoulder.distanceTo(hand.position)*.5
+      arm.scale.z = shoulder.distanceTo(hand.position)*.5
       arm.lookAt(body.localToWorld(hand.position.clone()))
     }
     return {zoom,pull:.462*lift+.152*height+.068*shock}

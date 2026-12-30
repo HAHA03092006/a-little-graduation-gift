@@ -4,6 +4,7 @@ import {createCipheriv,pbkdf2Sync,randomBytes,createHash} from 'node:crypto'
 import {resolve} from 'node:path'
 import {pathToFileURL} from 'node:url'
 export const home=resolve('../private-garden')
+export const albumSize=113
 export const read=name=>JSON.parse(readFileSync(home+'/'+name+'.json','utf8'))
 const b64=data=>data.toString('base64')
 const pack=(key,data,aad)=>{
@@ -17,7 +18,7 @@ export function seal(config=read('content'),refresh=false) {
   const {passwords,...content}=structuredClone(config)
   if(!passwords.length||passwords.some(p=>!p||typeof p!=='string')||new Set(passwords).size!==passwords.length)throw Error('Mật khẩu trống hoặc bị trùng')
   const ids=new Set(content.photos.map(p=>p.id))
-  if(ids.size!==120||content.photos.length!==120||[...ids].some(x=>!/^([GT])[1-9]\d{0,2}$/.test(x)))throw Error('Kiểm tra danh sách ảnh')
+  if(ids.size!==albumSize||content.photos.length!==albumSize||[...ids].some(x=>!/^([GT])[1-9]\d{0,2}$/.test(x)))throw Error('Kiểm tra danh sách ảnh')
   if(![...content.hero,...content.favorite,content.cover,...content.pages.flatMap(page=>page.slice(2))].every(id=>ids.has(id))||content.hero.length<12||content.favorite.length<2)throw Error('Kiểm tra ảnh được chọn, cần ít nhất 12 ảnh cho trang chính')
   const folder='public/vault'
   mkdirSync(folder,{recursive:true})

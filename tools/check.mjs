@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import {albumSize} from './seal.mjs'
 import {readFileSync, readdirSync,statSync} from 'node:fs'
 import {execFileSync} from 'node:child_process'
 for (const root of ['src','tools']) for (const file of readdirSync(root)) {
@@ -10,7 +11,7 @@ assert.deepEqual(Object.keys(gate).sort(),['box','rounds','salt','slots'])
 assert(gate.rounds>=600000&&gate.slots.length)
 for (const slot of gate.slots) assert.equal(Buffer.from(slot,'base64').length,60)
 const blobs=readdirSync(path).filter(n=>n!=='gate.json')
-assert(blobs.length>=240)
+assert(blobs.length>=albumSize*2)
 for (const file of blobs){
   assert(/^[a-f0-9]{24}\.bin$/.test(file))
   const head=readFileSync(path+file).subarray(0,8)
