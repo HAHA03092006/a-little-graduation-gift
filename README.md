@@ -21,11 +21,11 @@ Giữ đúng mã ảnh và đuôi ảnh ban đầu ở thư mục cha. Sao lưu 
 - Ảnh hiển thị, ảnh nhỏ và nội dung nằm trong các gói AES-256-GCM. Trình duyệt kết hợp mã mời ngẫu nhiên 32 byte với mật khẩu qua PBKDF2-SHA256 để mở khóa dữ liệu. Khóa và mật khẩu không nằm trong mã nguồn công khai. Chỉ biểu tượng, đồ họa khu vườn, nhạc mặc định, mô hình, tiêu đề và hình xem trước là công khai.
 - Đây là trang tĩnh. Không có máy chủ xác thực hoặc giới hạn số lần thử ở máy chủ. Có thời gian chờ trong giao diện. Người có đầy đủ liên kết hoặc mã QR có thể thử đoán mật khẩu ngoại tuyến. Người đã xem có thể lưu ảnh. Đổi mật khẩu không thu hồi dữ liệu đã lưu hoặc mã hóa từ lịch sử Git. Nếu mã mời bị lộ, cần tạo bộ khóa mới, mã hóa lại và chủ động thay liên kết.
 - Khu quản lý chỉ chạy tại 127.0.0.1, có mã truy cập ngẫu nhiên riêng mỗi lần khởi động. Cất giữ bản sao riêng của `content.json`, `keys.json`, `images.json`, nhạc tùy chỉnh, ảnh gốc và hai thư mục WebP. Không chuyển các tệp này vào thư mục mã nguồn.
-- Trang không gắn công cụ theo dõi. Tùy chọn âm thanh và mã ảnh yêu thích nằm trong localStorage. Tệp tải qua mạng là bản mã. Bản giải mã được sử dụng trong phiên trình duyệt.
+- Khi bật thống kê, bản đã xuất bản gửi số lượt mở quà thành công và xem ảnh tới bộ đếm. Báo cáo ghi thời gian mở theo phút và tổng theo ngày. Không gửi tên, mật khẩu, liên kết mời hay mã ảnh vào báo cáo. Tùy chọn âm thanh và mã ảnh yêu thích nằm trong localStorage. Tệp tải qua mạng là bản mã. Bản giải mã được sử dụng trong phiên trình duyệt.
 
 ## Phát triển
 
 Chạy `npm ci`, `npm test`, `npm run build` và `npm run dev`. CI trên nhánh main xuất bản riêng thư mục dist với đường dẫn tương đối. Bộ kiểm thử `node tools/verify.mjs live` cần Chrome và thư mục riêng để kiểm tra link mời, vì vậy không chạy trong CI. Ảnh chụp luôn nằm ngoài kho. Lệnh `npm run qr` chỉ dùng sau khi đã thử link thật. Mô hình và chuyển động nằm trong `src/frog.js` cùng bản xuất `public/froggy.glb`.
 
-Phông Lora, Dancing Script và Be Vietnam Pro từ Fontsource theo SIL OFL. Biểu tượng Lucide, Three.js và Vite được cài qua npm. Nhạc và hiệu ứng được tạo với Sound, nền hồ sen được tạo với ImageGen. GitHub Pages và GitHub Actions là các dịch vụ vận hành. Không cần cơ sở dữ liệu hoặc thuê máy chủ.
+Phông Lora, Dancing Script và Be Vietnam Pro từ Fontsource theo SIL OFL. Biểu tượng Lucide, Three.js và Vite được cài qua npm. Nhạc và hiệu ứng được tạo với Sound, nền hồ sen được tạo với ImageGen. GitHub Pages và GitHub Actions là các dịch vụ vận hành. Báo cáo riêng dùng Sites và cơ sở dữ liệu D1 độc lập. Món quà vẫn hoạt động khi không kết nối được bộ đếm.
 
