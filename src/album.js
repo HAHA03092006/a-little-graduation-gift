@@ -3,6 +3,7 @@ import {
   X, Download, ZoomIn, ZoomOut, Maximize, Minimize, RefreshCw, LoaderCircle, Flower2
 } from 'lucide'
 import './album.css'
+import { watchFocus } from './metrics.js'
 
 const favKey = 'graduation.garden.hearts.v1'
 const clamp = (n, min, max) => Math.max(min, Math.min(n, max))
@@ -405,6 +406,9 @@ function showPhoto(ctx, byId, start, ids, heartButton, mark, closed) {
     try {
       await load('full')
       if (seq !== current) return
+      requestAnimationFrame(() => {
+        if (seq === current && dialog.open && displayed?.isConnected && !document.hidden) ctx.photoView?.()
+      })
       if (!economical() && ids.length > 1) {
         prefetch = setTimeout(() => {
           const nextId = ids[(index + 1) % ids.length]
@@ -560,7 +564,7 @@ function makeTour(el, ctx, open, isOpen) {
 
   const visible = new Map()
   let width, height, perspective, mobile, depth
-  let aim = 0, position = 0, current, zoomTimer, autoplay
+  let aim = 0, position = 0, current, zoomTimer, autoplay, stopFocus
   let playing = false, raf, last, drag, ignoreUntil = 0
   let lookX = 0, lookY = 0, yaw = 0, pitch = 0
   let wheelTime = 0, wheelDelta = 0, wheelLock = 0
@@ -570,6 +574,7 @@ function makeTour(el, ctx, open, isOpen) {
     const button = control(null, 'Xem ảnh ' + (at(i) + 1) + ' · ' + (p.alt || cat(p)), e => {
       if (e.detail && performance.now() < ignoreUntil) return
       play(false)
+      stopFocus?.()
       open(p.id)
     }, 'print')
     const card = node('div', 'paper')
@@ -630,6 +635,8 @@ function makeTour(el, ctx, open, isOpen) {
         renderThumb(ctx, old.p, old.frame)
       }
       current = center
+      stopFocus?.()
+      if (!isOpen()) stopFocus = watchFocus(visible.get(center).frame, ctx.photoView)
       updateRange()
       clearTimeout(zoomTimer)
       zoomTimer = setTimeout(() => focus(center), 540)
@@ -778,6 +785,7 @@ function makeTour(el, ctx, open, isOpen) {
     resize.disconnect()
     clearInterval(autoplay)
     clearTimeout(zoomTimer)
+    stopFocus?.()
     cancelAnimationFrame(raf)
     root.remove()
   }

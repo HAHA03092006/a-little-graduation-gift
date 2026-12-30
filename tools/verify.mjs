@@ -15,6 +15,8 @@ async function run(label,w,h,pass){
  const mobile=w<700
  const page=await b.newPage({viewport:{width:w,height:h},isMobile:mobile,hasTouch:mobile,deviceScaleFactor:1,reducedMotion:arg.includes('flat')?'reduce':'no-preference',acceptDownloads:true})
  page.setDefaultTimeout(20000)
+ // Browser checks must never contribute to the owner's real counters.
+ await page.route('**/v1/events',route=>route.fulfill({status:204,headers:{'Access-Control-Allow-Origin':new URL(base).origin}}))
  page.on('pageerror',e=>{console.log(e.message.split('#')[0]);errors.push('JS')})
  page.on('response',r=>{if(r.status()>=400){errors.push(r.status());console.log(new URL(r.url()).pathname,r.status())}})
  let requests=0

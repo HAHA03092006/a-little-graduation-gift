@@ -7,6 +7,7 @@ import '@fontsource/be-vietnam-pro/600.css'
 import './style.css'
 import {createElement,Eye,EyeOff,LockKeyhole,Gift,Maximize,Minimize,Menu,X,ArrowRight,ArrowLeft,ArrowDown,BookOpen,Mail,Images,Orbit,Flower2,Sparkle,RotateCcw,MailOpen,ChevronLeft,ChevronRight,Stars} from 'lucide'
 import {unlock} from './vault.js'
+import {startMetrics} from './metrics.js'
 import {burst,night,ripple} from './air.js'
 import {initAudio,changeMusic,score,softer,sfx} from './sound.js'
 
@@ -210,6 +211,7 @@ function gate(){
       }
       input.blur();input.value=''
       ctx={...result,go,sfx};data=ctx.content
+      ctx.photoView=startMetrics(data.metrics)
       const albumReady=import('./album.js').then(({createAlbum})=>album=createAlbum(ctx))
       document.title=data.title
       if(data.music!=='garden.mp3')ctx.music().then(changeMusic).catch(()=>{})
