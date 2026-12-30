@@ -202,7 +202,7 @@ function gate(){
         failures++
         if(failures%6===0)lock=Date.now()+20000
         error.textContent=pick(['Hình như chị gõ nhầm rồi.','Chị thử lại lần nữa nhé!','Suýt nữa thì mở được rồi chị ơi!','Mật khẩu chưa đúng, chị thử lại nhé.'])
-        if(failures>=3)error.innerHTML+='<br>Gợi ý nhỏ cho chị nhé. Đó là một ngày rất đặc biệt.'
+        if(failures>=3)error.innerHTML+='<br>Chị xem lại mật khẩu em gửi nha.'
         mascot.act('wrong');sfx('water')
         if(!reduced.matches)$('.pass').animate([0,-7,7,-5,5,0].map(x=>({transform:'translateX('+x+'px)'})),300)
         input.select()

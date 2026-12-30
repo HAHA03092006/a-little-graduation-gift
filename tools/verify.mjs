@@ -44,7 +44,7 @@ async function run(label,w,h,pass){
     await submit(bad)
     await page.waitForSelector('#error:not(:empty)')
   }
-  assert((await page.textContent('#error')).includes('rất đặc biệt'))
+  assert((await page.textContent('#error')).includes('xem lại mật khẩu'))
   await click('#eye');assert.equal(await page.getAttribute('#password','type'),'text');await click('#eye')
   await click('#levels');await page.fill('input[type=range]','46');await click('#levels')
   await click('#sound');await click('#sound')
@@ -96,7 +96,7 @@ async function run(label,w,h,pass){
 }
 try{
  if(!arg.includes('mobile'))await run(arg.includes('flat')?'Fallback':'Desktop',1440,900,passwords[0])
- if(!arg.includes('desktop'))await run('Mobile',440,956,passwords[1])
+ if(!arg.includes('desktop'))await run('Mobile',440,956,passwords[1]??passwords[0])
  assert.equal(errors.length,0);console.log('OK')
 }catch(e){console.error(String(e).replaceAll(invite,'[redacted]').slice(0,1050));process.exitCode=1}finally{await b.close()}
 
