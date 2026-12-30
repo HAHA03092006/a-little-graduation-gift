@@ -22,6 +22,46 @@ const brand=$('.brand span'), daytimeBrand=brand.innerHTML
 const envelopeMark=$('.brand svg')
 const calendarMark=$('#calendar').content.firstElementChild
 const cameraMark=$('#camera').content.firstElementChild
+const calendarPreview=$('#month-preview')
+function fillCalendar(value){
+  const [day,month,year]=value.split(/[-/.]/).map(Number)
+  const first=new Date(Date.UTC(year,month-1,1))
+  const days=new Date(Date.UTC(year,month,0)).getUTCDate()
+  if(!Number.isInteger(day)||day<1||day>days||month<1||month>12||!Number.isFinite(days))return false
+  const start=(first.getUTCDay()+6)%7
+  const spacing=90/Math.ceil((start+days)/7)
+  const grid=calendarMark.querySelector('.calendar-grid')
+  const svg=(tag,attrs,text='')=>{
+    const node=document.createElementNS('http://www.w3.org/2000/svg',tag)
+    for(const [name,val] of Object.entries(attrs))node.setAttribute(name,val)
+    node.textContent=text
+    grid.append(node)
+  }
+  grid.replaceChildren()
+  calendarMark.querySelector('.month').textContent='THÁNG '+month
+  calendarMark.setAttribute('aria-label','Phóng to lịch ngày '+value)
+  ;['T2','T3','T4','T5','T6','T7','CN'].forEach((label,i)=>{
+    svg('text',{x:23+23*i,y:53,'font-size':10.6,fill:i===6?'#b94131':'#678177'},label)
+  })
+  for(let n=1;n<=days;n++){
+    const pos=start+n-1
+    const x=23+23*(pos%7),y=60+spacing*(Math.floor(pos/7)+.5)
+    if(n===day)svg('path',{
+      d:'M8 -7C-3 -13 -14 -5 -11 3S10 12 12 1C14 -6 7 -10 -3 -8',
+      transform:'translate('+x+' '+y+') rotate(-12)',fill:'#ffe0cc',stroke:'#d63e35',
+      'stroke-linecap':'round','stroke-width':2.6
+    })
+    svg('text',{x,y:y+4.8,'font-size':13.8,class:n===day?'calendar-day calendar-selected':'calendar-day',fill:n===day?'#92231c':'#254c40'},n)
+  }
+  return true
+}
+calendarMark.onclick=()=>{
+  calendarPreview.querySelector('svg')?.remove()
+  calendarPreview.prepend(calendarMark.querySelector('svg').cloneNode(true))
+  calendarPreview.setAttribute('aria-label','Lịch ngày '+data.date)
+  calendarPreview.showModal()
+}
+calendarPreview.onclick=e=>{if(e.target===calendarPreview)calendarPreview.close()}
 function showBrand(name){
   const words={
     tour:'Mong chị <strong>luôn vui</strong>',
@@ -30,11 +70,8 @@ function showBrand(name){
     end:'Mừng chị tui <strong>tốt nghiệp!</strong>'
   }
   let mark=envelopeMark
-  if(name==='book'&&data.date){
-    const [day,month]=data.date.split(/[-/.]/)
+  if(name==='book'&&data.date&&fillCalendar(data.date)){
     mark=calendarMark
-    mark.querySelector('.day').textContent=day
-    mark.querySelector('.month').textContent=month||''
     brand.textContent=data.date
   }else{
     if(name==='gallery')mark=cameraMark
@@ -43,7 +80,7 @@ function showBrand(name){
   if(brand.previousElementSibling!==mark)brand.previousElementSibling.replaceWith(mark)
 }
 let mascot, data, ctx, album, speechTimer, clicks=0, step=0
-const links=[['home','Lời chúc',Flower2],['tour','Miền ký ức',Orbit],['book','Sổ kỷ niệm',BookOpen],['gallery','Thư viện ảnh',Images],['letter','Lá thư',Mail],['end','Chương mới',Stars]]
+const links=[['home','Tâm thư',Flower2],['tour','Miền ký ức',Orbit],['book','Sổ kỉ niệm',BookOpen],['gallery','Thư viện ảnh',Images],['letter','Lá thư',Mail],['end','Chương mới',Stars]]
 initAudio()
 function toggle(open=false){
   menu.innerHTML=icon(open?X:Menu)
@@ -77,7 +114,40 @@ addEventListener('pointermove',e=>{
 },{passive:true})
 function speak(text){
   clearTimeout(speechTimer)
-  const el=$('#speech');el.textContent=text;el.classList.add('say')
+  const el=$('#speech'), host=el.parentElement, view=window.visualViewport
+  // Position the bubble independently of the animated frog and its natural text height.
+  function place(){
+    if(!el.classList.contains('say'))return
+    const width=view?.width??innerWidth, height=view?.height??innerHeight
+    const left=(view?.offsetLeft??0)+12, top=(view?.offsetTop??0)+8
+    const right=left+width-24, bottom=top+height-16
+    el.style.setProperty('--view-width',width+'px')
+    const r=host.getBoundingClientRect(), w=el.offsetWidth, h=el.offsetHeight
+    const beside=chapter()==='gate'&&r.right+w<=right ? 'right' :
+      chapter()==='letter'&&r.left-w>=left&&innerWidth>740 ? 'left' : ''
+    let x=beside==='right'?r.right-r.width*.1:beside==='left'?r.left+r.width*.1-w:r.left+(r.width-w)/2
+    x=Math.max(left,Math.min(x,right-w))
+    let y=beside?r.top+r.height*.37-h:r.top-h-2
+    let ceiling=top
+    for(const node of document.querySelectorAll('.brand,.toptools')){
+      const b=node.getBoundingClientRect()
+      if(x<b.right+4&&x+w>b.left-4)ceiling=Math.max(ceiling,b.bottom+6)
+    }
+    if(y<ceiling&&chapter()==='end'&&r.bottom+h+5<=bottom)y=r.bottom+5
+    y=Math.max(top,Math.min(Math.max(ceiling,y),bottom-h))
+    el.dataset.side=beside
+    el.style.translate=Math.round(x-r.left)+'px '+Math.round(y-r.top)+'px'
+  }
+  if(!speak.observe){
+    speak.observe=new ResizeObserver(place)
+    speak.observe.observe(host)
+    speak.observe.observe(el)
+    addEventListener('resize',place)
+    view?.addEventListener('resize',place)
+    view?.addEventListener('scroll',place)
+  }
+  el.textContent=text;el.classList.add('say')
+  place()
   speechTimer=setTimeout(()=>el.classList.remove('say'),2900)
 }
 frog.onclick=e=>{
@@ -85,7 +155,7 @@ frog.onclick=e=>{
   clicks++
   let b=frog.getBoundingClientRect()
   if(clicks%5===0){
-    mascot.act('flower');speak('Hoa mừng chị tốt nghiệp đây!');burst(b.x+b.width*.5,b.y+b.height*.5);sfx('bell');return
+    mascot.act('flower');speak('Hoa mừng chị tốt nghiệp nò!');burst(b.x+b.width*.5,b.y+b.height*.5);sfx('bell');return
   }
   mascot.act(e.clientY<b.top+b.height*.25&&e.clientY!==0?'hat':pick(['wave','jump','clap','heart']))
   sfx('hop')
@@ -109,7 +179,7 @@ function gate(){
     mascot.act('jump');sfx('hop');ripple(e.clientX,e.clientY)
     if(!reduced.matches)$('#mascot').animate([{translate:'-50% 0'},{translate:'-68% -5%'},{translate:'-50% 0'}],{duration:950,easing:'ease-in-out'})
   }
-  const input=$('#password'), eye=$('#eye'), form=$('form'), error=$('#error')
+  const input=$('#password'), eye=$('#eye'), form=input.form, error=$('#error')
   const buttonLabel=$('.unlock span').textContent
   let failures=0, lock=0
   eye.onclick=()=>{
@@ -220,13 +290,19 @@ function homePhotos(){
   return [...new Set([...chosen,...selected])].slice(0,12)
 }
 function home(){
-  scene.innerHTML=`<div class="orbit"></div><div class="greeting">
+  const paragraphs=[data.intro,data.wish].flatMap(part=>part.split(/\r?\n/)).map(p=>p.trim()).filter(Boolean)
+  scene.innerHTML=`<div class="homeFrame">
+    <div class="orbit"></div>
+    <article class="greeting">
     <h1>${esc(data.headline)}</h1>
     ${data.recipient?'<h2>'+esc(data.recipient)+'</h2>':''}
-    <p>${esc(data.intro)}</p><p>${esc(data.wish)}</p>
-    <button class="primary" data-go="tour">Cùng xem lại hôm ấy nhé ${icon(ArrowDown)}</button>
-    </div>`
-  const positions=[[16,43,-10,14],[84,57,10,14],[18,72,7,13],[82,28,-8,13],[30,16,-7,8],[70,84,-6,8],[6,25,9,8],[94,32,10,7],[5,78,-10,8],[93,84,8,7],[38,89,-9,8],[62,11,8,6]]
+    ${paragraphs.map(p=>'<p>'+esc(p)+'</p>').join('')}
+    <footer>
+      ${data.closing?'<address>'+esc(data.closing)+'<strong>'+esc(data.sender)+'</strong></address>':''}
+      <button class="primary" data-go="tour">Cùng xem lại hôm ấy nhé ${icon(ArrowDown)}</button>
+    </footer>
+    </article></div>`
+  const positions=[[14,45,-10,14],[86,57,10,14],[15,70,7,13],[83,30,-8,13],[21,26,-7,7.5],[78,82,-6,8],[6,25,9,8],[94,32,10,7],[5,83,-10,8],[93,84,8,7],[20,89,-9,8],[73,15,8,6]]
   const small=[[25,20,-8,23],[75,80,8,23],[24,80,6,23],[75,20,8,23],[50,19,-5,14],[50,81,5,14],[8,14,-10,12],[92,14,12,10],[92,89,9,12],[8,89,-10,10]]
   const ids=homePhotos()
   const holder=$('.orbit')
@@ -247,13 +323,14 @@ function home(){
     lastWidth=innerWidth;lastHeight=innerHeight;paint()
   })
   observer.observe(holder)
-  let handle=e=>{if(chapter()!=='home')return;if(e.deltaY>25){scene.onwheel=null;go('tour')}}
-  scene.onwheel=handle
+  scene.onwheel=e=>{
+    if(e.deltaY>25&&scene.scrollHeight<=scene.clientHeight&&chapter()==='home')go('tour')
+  }
 }
 function book(){
   let page=0, busy=false
   scene.innerHTML=`<section class="scrap">
-    <div class="mini">${icon(BookOpen)} Sổ kỷ niệm</div>
+    <div class="mini">${icon(BookOpen)} Sổ kỉ niệm</div>
     <div class="book"></div>
     <div class="pages"><button class="round prev" aria-label="Trang trước">${icon(ChevronLeft)}</button><span></span><button class="round next" aria-label="Trang sau">${icon(ChevronRight)}</button></div>
     <button class="text-link" data-go="gallery">Xem toàn bộ ảnh ${icon(ArrowRight)}</button>
@@ -318,7 +395,7 @@ function letter(){
     paper.innerHTML=`<div class="noteHead">${icon(MailOpen)}<button class="skip text-link">Hiện toàn bộ thư ${icon(ArrowDown)}</button></div>
     ${lines.map((x,i)=>`<p style="--delay:${i*1.48}s">${esc(x)}</p>`).join('')}
     <address style="--delay:${lines.length*1.48}s">${[data.signature,data.sender].filter(Boolean).map(esc).join('<br>')}</address>
-    <button data-go="end" class="primary">Đến chương tiếp theo ${icon(ArrowRight)}</button>`
+    <button data-go="end" class="primary">Đến chương mới ${icon(ArrowRight)}</button>`
     node.append(paper);scene.scrollLeft=0;scene.scrollTop=0
     const finish=()=>{paper.classList.add('all');paper.querySelector('.skip').hidden=true}
     paper.querySelector('.skip').onclick=finish

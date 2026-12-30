@@ -76,22 +76,27 @@
     <nav hidden aria-label="Mục lục"></nav>
   </header>
   <template id="calendar">
-    <svg width="56" height="56" viewBox="0 0 64 64" aria-hidden="true">
-      <g transform="rotate(-7 32 32)" stroke-linejoin="round" stroke-linecap="round">
-        <rect x="7" y="10" width="50" height="49" rx="7" fill="#cfa578" stroke="#fff9e5" stroke-width="4"/>
-        <rect x="7" y="9" width="50" height="47" rx="6" fill="#ffe5ab" stroke="#946337" stroke-width="1.4"/>
-        <path d="M7 19H57V43L47 53H13Q7 53 7 47Z" fill="#fffdf4" stroke="#b48352" stroke-width="1.3"/>
-        <path d="M7 23V15Q7 9 13 9H51Q57 9 57 15V23Z" fill="#e57955" stroke="#b0583b" stroke-width="1.4"/>
-        <path d="M17 6V14M47 6V14" stroke="#fff9e5" stroke-width="8"/>
-        <path d="M17 6V14M47 6V14" stroke="#365b51" stroke-width="4"/>
-        <path d="M47 53V47Q47 43 51 43H57Z" fill="#ffda89" stroke="#bd8d53" stroke-width="1.2"/>
-        <g text-anchor="middle" font-family="Arial,sans-serif" font-weight="bold">
-          <text class="month" x="32" y="20" font-size="11" fill="#fff8e6"></text>
-          <text class="day" x="31" y="47" font-size="27" fill="#23523e"></text>
+    <button type="button" class="calendar-toggle" aria-haspopup="dialog" aria-label="Phóng to lịch">
+      <svg viewBox="0 0 184 164" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="month-page">
+        <g stroke-linejoin="round">
+          <rect x="5" y="13" width="174" height="147" rx="12" fill="#dbb986" stroke="#fffcf2" stroke-width="5"/>
+          <rect x="5" y="11" width="174" height="145" rx="11" fill="#fee5b3" stroke="#ba8855" stroke-width="2"/>
+          <rect x="5" y="9" width="174" height="144" rx="10" fill="#fffcf1" stroke="#a37549" stroke-width="2"/>
+          <path d="M5 39V19Q5 9 15 9H169Q179 9 179 19V39Z" fill="#dc7052" stroke="#b2553b" stroke-width="2"/>
+          <path d="M17 58H167" stroke="#dacba9" stroke-width="1.4"/>
+          <path d="M21 5V20M34 5V20M150 5V20M163 5V20" stroke="#fffeeb" stroke-width="10" stroke-linecap="round"/>
+          <path d="M21 5V20M34 5V20M150 5V20M163 5V20" stroke="#34564b" stroke-width="6" stroke-linecap="round"/>
         </g>
-      </g>
-    </svg>
+        <g font-family="Arial,sans-serif" text-anchor="middle" font-weight="bold">
+          <text class="month" x="92" y="30" font-size="18" fill="#fffef4"></text>
+          <g class="calendar-grid"></g>
+        </g>
+      </svg>
+    </button>
   </template>
+  <dialog id="month-preview" aria-label="Lịch tốt nghiệp">
+    <form method="dialog"><button class="round" aria-label="Đóng lịch" autofocus>×</button></form>
+  </dialog>
   <template id="camera">
     <svg width="56" height="56" viewBox="0 0 64 64" aria-hidden="true">
       <g transform="rotate(-9 32 34)" stroke-linejoin="round">

@@ -202,7 +202,7 @@ function paint(payload) {
   for (const input of $$('[data-field]')) {
     const key = input.dataset.field
     input.value = lineFields.includes(key) ? data[key].join('\n')
-      : idFields.includes(key) ? data[key].join(', ') : data[key]
+      : idFields.includes(key) ? data[key].join(', ') : data[key] ?? ''
   }
   $('#codes').hidden = true
   $('#reveal').textContent = 'Hiện mật khẩu'

@@ -72,6 +72,7 @@ function validate(next) {
     result[field] = text(next[field], 1000)
   }
   result.letter = text(next.letter, 50000)
+  result.closing = text(next.closing ?? '', 150)
   if (!result.letter.trim() || !result.title.trim() || !result.headline.trim()) fail('Cần có tiêu đề và nội dung thư.')
   result.frog = rows(next.frog, 1, 100, 500)
   result.passwords = rows(next.passwords, 1, 12, 64)

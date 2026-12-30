@@ -9,7 +9,7 @@ const clamp = (n, min, max) => Math.max(min, Math.min(n, max))
 const fmt = n => String(n).padStart(2, '0')
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 const economical = () => navigator.connection?.saveData || navigator.deviceMemory <= 2
-const cat = photo => photo.category || 'Kỷ niệm'
+const cat = photo => photo.category || 'Kỉ niệm'
 const ratio = photo => photo.width / photo.height || 0.75
 
 function node(tag, cls, text) {
@@ -41,7 +41,7 @@ function control(symbol, title, run, cls = 'icon') {
 
 function onward(ctx, scene) {
   const book = scene === 'book'
-  const title = book ? 'Mở sổ kỷ niệm' : 'Đến lá thư'
+  const title = book ? 'Mở sổ kỉ niệm' : 'Đến lá thư'
   const button = control(book ? BookOpen : Mail, title, () => ctx.go(scene), 'next')
   button.append(title)
   return button
