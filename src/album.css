@@ -505,6 +505,21 @@ dialog.ag-viewer {
   .ag-viewer .ag-forward { right: 5px }
   .ag-viewerbar { left: 9px; right: 9px }
 }
+@media (max-width: 496px) {
+  .ag-filters { gap: 4px }
+  .ag-filters .ag-filter, .ag-filters .ag-filter.ag-portraits {
+    flex: 1 0 auto;
+    padding-inline: 3px;
+    gap: 3px;
+    font-size: clamp(11px, 2.95vw, 12px);
+  }
+  .ag-portrait-icon { width: 35px; height: 35px }
+}
+@media (max-width: 365px) {
+  .ag-filters { gap: 3px; padding-inline: 8px }
+  .ag-filters .ag-filter { padding-inline: 2px }
+  .ag-filters .ag-filter svg { display: none }
+}
 @media (max-height: 560px) {
   .ag-gallery, .ag-tour { --ag-inset: max(66px, env(safe-area-inset-top, 0px)) }
   .galleryScene .ag-toolbar { position: static }
