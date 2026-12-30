@@ -204,7 +204,8 @@ const preview = localServer((req,res,uri) => {
   return serve(req, res, path.startsWith('/vault/') ? 'public' + path : 'dist' + path)
 })
 const editor = localServer((req,res,uri) => {
-  res.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self'; img-src blob:; connect-src 'self'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'")
+  res.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src blob:; connect-src 'self'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'")
+  if (req.method === 'GET' && ['/lora-latin.woff2','/lora-vietnamese.woff2'].includes(uri)) return serve(req,res,'node_modules/@fontsource-variable/lora/files'+uri.replace('.woff2','-wght-normal.woff2'))
   if (uri.startsWith('/api/')) return api(req,res,uri)
   if (req.method === 'GET' && ['/', '/editor.css', '/editor.js'].includes(uri)) {
     return serve(req,res,uri === '/' ? 'tools/editor.html' : 'tools' + uri)
@@ -235,3 +236,4 @@ try {
   preview.close()
   process.exitCode = 1
 }
+
