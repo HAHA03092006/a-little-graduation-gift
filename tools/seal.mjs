@@ -4,7 +4,7 @@ import {createCipheriv,pbkdf2Sync,randomBytes,createHash} from 'node:crypto'
 import {resolve} from 'node:path'
 import {pathToFileURL} from 'node:url'
 export const home=resolve('../private-garden')
-export const albumSize=113
+export const albumSize=114
 export const read=name=>JSON.parse(readFileSync(home+'/'+name+'.json','utf8'))
 const b64=data=>data.toString('base64')
 const pack=(key,data,aad)=>{
