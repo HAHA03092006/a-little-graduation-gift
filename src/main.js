@@ -61,11 +61,11 @@ frog.onclick=e=>{
   clicks++
   let b=frog.getBoundingClientRect()
   if(clicks%5===0){
-    mascot.act('flower');speak('Cả bó hoa này dành cho cậu!');burst(b.x+b.width*.5,b.y+b.height*.5,'hearts');sfx('bell');return
+    mascot.act('flower');speak('Bó hoa này gửi tặng chị!');burst(b.x+b.width*.5,b.y+b.height*.5,'hearts');sfx('bell');return
   }
   mascot.act(e.clientY<b.top+b.height*.25&&e.clientY!==0?'hat':pick(['wave','jump','clap','heart']))
   sfx('hop')
-  speak(pick(data?.frog?.length?data.frog:['Hôm nay cậu xinh lắm đó!','Ếch giữ giúp cậu một lá thư nè!','Một chút bí mật, một chút bất ngờ…']))
+  speak(pick(data?.frog?.length?data.frog:['Chị ơi, có thư này!','Có người nhờ Ếch giữ bí mật cho đến khi chị mở quà đấy.','Chị đoán xem trong thư có gì nào?']))
 }
 const starButton=`<button class="secret" aria-label="Ngôi sao nhỏ">${icon(Sparkle)}</button>`
 function gate(){
@@ -73,14 +73,14 @@ function gate(){
   <button class="lily" aria-label="Gọi ếch nhảy lên lá sen"></button>
   <div class="gatecopy">
   <div class="title-wrap">${starButton}<h1>A little surprise <em>for you...</em></h1><i>${icon(Sparkle)}</i></div>
-  <p>Có một món quà nhỏ đang chờ cậu mở đó!</p>
+  <p>Em có một món quà nhỏ mừng chị tốt nghiệp.</p>
   <form autocomplete="off">
     <label class="pass">${icon(LockKeyhole)}<input id="password" aria-label="Password" placeholder="Nhập mật khẩu" type="password" autocapitalize="off" spellcheck="false" autocomplete="off" enterkeyhint="go" maxlength="64">
     <button id="eye" type="button" title="Hiện mật khẩu" aria-label="Hiện mật khẩu">${icon(Eye)}</button></label>
     <button class="primary unlock" type="submit">${icon(Gift)} <span>Mở quà</span></button>
     <div id="error" role="status"></div>
   </form></div></section>`
-  $('.secret').onclick=()=>{speak('Mong hôm nay cậu sẽ mỉm cười thật nhiều!');burst();sfx('bell')}
+  $('.secret').onclick=()=>{speak('Mong hôm nay chị có thêm một lý do để cười!');burst();sfx('bell')}
   $('.lily').onclick=e=>{
     mascot.act('jump');sfx('hop');ripple(e.clientX,e.clientY)
     if(!reduced.matches)$('#mascot').animate([{translate:'-50% 0'},{translate:'-68% -5%'},{translate:'-50% 0'}],{duration:950,easing:'ease-in-out'})
@@ -106,8 +106,8 @@ function gate(){
       if(!result){
         failures++
         if(failures%6===0)lock=Date.now()+20000
-        error.textContent=pick(['Ơ kìa, hình như chưa đúng rồi!','Thử lại một lần nữa nhaaa!','Nghĩ kỹ lại xem nàooo!','Chú ếch vẫn chưa cho cậu vào đâu.'])
-        if(failures>=3)error.innerHTML+='<br>Một ngày rất đặc biệt đối với cậu đó.'
+        error.textContent=pick(['Hình như chị gõ nhầm rồi.','Chị thử lại lần nữa nhé!','Suýt nữa thì mở được rồi chị ơi!','Mật khẩu chưa đúng, chị thử lại nhé.'])
+        if(failures>=3)error.innerHTML+='<br>Gợi ý nhỏ cho chị nhé. Đó là một ngày rất đặc biệt.'
         mascot.act('wrong');sfx('water')
         if(!reduced.matches)$('.pass').animate([0,-7,7,-5,5,0].map(x=>({transform:'translateX('+x+'px)'})),300)
         input.select()
@@ -128,7 +128,7 @@ function gate(){
       body.classList.remove('unlocked')
     }catch(err){
       data=null;body.classList.remove('unlocked');mascot.act('idle')
-      error.textContent=/^(Cậu|Cần|Chưa)/.test(err.message)?err.message:'Kết nối bị gián đoạn. Cậu thử lại nhé.'
+      error.textContent=/^(Chị|Cần|Chưa)/.test(err.message)?err.message:'Kết nối bị gián đoạn. Chị thử lại nhé.'
     }finally{button.disabled=false;button.querySelector('span').textContent='Mở quà'}
   }
 }
@@ -136,7 +136,7 @@ async function start(){
   gate()
   const loading=$('#loader')
   let done=0
-  const texts=['Đang chuẩn bị một món quà nhỏ cho cậu…','Đang gom lại những khoảnh khắc đáng nhớ…','Đang nhờ chú ếch chuẩn bị hoa…','Sắp xong rồi, đợi một chút nhaaa!','Mọi thứ đã sẵn sàng rồi đó!']
+  const texts=['Em đang gói quà cho chị…','Đang gom lại những khoảnh khắc đáng nhớ…','Ếch đang chọn hoa tặng chị…','Chị đợi em một chút nhé…','Mọi thứ đã sẵn sàng rồi đó!']
   const model=import('./frog.js').then(m=>m.mountFrog(frog)).then(x=>{if(!x)throw Error('3D');mascot=x}).catch(()=>{
     body.classList.add('flat')
     frog.innerHTML='<img src="./froggy.png" alt="Ếch cử nhân trên lá sen">'
@@ -187,11 +187,11 @@ function photo(id,cls,css=''){
 }
 function home(){
   scene.innerHTML=`<div class="orbit"></div><div class="greeting">
-    <div class="mini">${icon(Flower2)} ${esc(data.date||'A day to remember')} ${icon(Flower2)}</div>
+    <div class="mini">${icon(Flower2)} ${esc(data.date||'Ngày chị nhận bằng')} ${icon(Flower2)}</div>
     <h1>${esc(data.headline)}</h1>
     ${data.recipient?'<h2>'+esc(data.recipient)+'</h2>':''}
     <p>${esc(data.intro)}<br>${esc(data.wish)}</p>
-    <button class="primary" data-go="tour">Cùng nhìn lại ngày hôm ấy ${icon(ArrowDown)}</button>
+    <button class="primary" data-go="tour">Cùng xem lại hôm ấy nhé ${icon(ArrowDown)}</button>
     </div>`
   const positions=[[15,42,-10,17],[84,58,11,18],[18,77,8,13],[80,20,-8,14],[34,17,-5,9],[68,85,-7,11],[4,14,10,9],[98,31,13,11],[4,93,-13,12],[92,88,9,10],[37,90,-12,11],[60,9,8,10]]
   const small=[[20,23,-10,31],[81,79,11,34],[16,80,8,24],[81,20,9,26],[49,15,-6,18],[46,88,-9,24]]
@@ -261,7 +261,7 @@ function book(){
 }
 function letter(){
   scene.innerHTML=`<section class="letters">
-    <h1>Có vài điều mình muốn nói với cậu...</h1>
+    <h1>Chị ơi, em có vài dòng gửi chị…</h1>
     <div class="desk"></div>
     <button class="envelope" aria-label="Nhấn để mở thư">
       <i class="insert"></i><i class="pocket"></i><i class="lid"></i><span class="seal">${icon(Heart)}</span>
@@ -282,9 +282,9 @@ function letter(){
     const lines=data.letter.trim().split(/\r?\n/).filter(x=>x.trim())
     const paper=document.createElement('article')
     paper.className='note'
-    paper.innerHTML=`<div class="noteHead">${icon(Flower2)}<button class="skip text-link">Hiện toàn bộ thư ${icon(ArrowDown)}</button></div>
+    paper.innerHTML=`<div class="noteHead">${icon(MailOpen)}<button class="skip text-link">Hiện toàn bộ thư ${icon(ArrowDown)}</button></div>
     ${lines.map((x,i)=>`<p style="--delay:${i*1.48}s">${esc(x)}</p>`).join('')}
-    <address style="--delay:${lines.length*1.48}s">${esc(data.signature)}<br>${esc(data.sender)}</address>
+    <address style="--delay:${lines.length*1.48}s">${esc(data.signature)}${data.sender?'<br>'+esc(data.sender):''}</address>
     <button data-go="end" class="primary">Đến chương tiếp theo ${icon(ArrowRight)}</button>`
     node.append(paper);scene.scrollLeft=0;scene.scrollTop=0
     const finish=()=>{paper.classList.add('all');paper.querySelector('.skip').hidden=true}
@@ -299,7 +299,7 @@ function finale(){
   scene.innerHTML=`<div class="heartSky"></div>
   <section class="last"><h1>${esc(data.ending)}</h1>
   <p>${esc(data.finalWish)}</p>
-  <h2>Happy Graduation${data.recipient?', '+esc(data.recipient):''}!</h2>
+  <h2>Chúc mừng chị${data.recipient?' '+esc(data.recipient):''} tốt nghiệp!</h2>
   <div class="lastlinks"><button data-go="home">${icon(RotateCcw)} Xem lại hành trình</button>
   <button data-go="gallery">${icon(Images)} Xem toàn bộ ảnh</button>
   <button data-go="letter">${icon(Mail)} Đọc lại lá thư</button></div>

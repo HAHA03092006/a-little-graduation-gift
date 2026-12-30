@@ -236,7 +236,7 @@ async function commit(restore) {
       body: JSON.stringify({revision:state.revision,config:restore ? undefined : data})
     })
     paint(saved)
-    note(restore ? 'Đã khôi phục trên máy.' : 'Đã lưu trên máy. Cậu có thể xem thử rồi.')
+    note(restore ? 'Đã khôi phục trên máy.' : 'Đã lưu trên máy. Bạn có thể xem thử rồi.')
   } catch(error) {
     note(error.message, true)
   } finally {

@@ -137,7 +137,7 @@ export function createAlbum(ctx) {
     const end = node('div', 'end')
     end.append(onward(ctx, 'letter'))
     const noFav = node('div', 'empty')
-    noFav.append(icon(Heart), node('p', '', 'Chạm vào trái tim trên ảnh để giữ lại những khoảnh khắc cậu thích.'))
+    noFav.append(icon(Heart), node('p', '', 'Chạm vào trái tim trên ảnh để giữ lại những khoảnh khắc chị thích.'))
     toolbar.append(filters)
     root.append(intro, toolbar, grid, noFav, end)
     el.append(root)
@@ -348,7 +348,7 @@ function showPhoto(ctx, byId, start, ids, heartButton, mark, closed) {
         message('Đã gửi ảnh WebP đến trình duyệt.')
       }
     } catch {
-      message('Chưa tải được ảnh. Cậu thử lại sau nhé.')
+      message('Chưa tải được ảnh. Chị thử lại sau nhé.')
     } finally {
       get.replaceChildren(icon(Download))
       get.disabled = false

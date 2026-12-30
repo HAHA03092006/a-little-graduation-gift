@@ -153,7 +153,7 @@ async function qrCard(browser) {
       .caption{position:absolute;top:1495px;width:100%;font:600 22px/1.4 Be;letter-spacing:.1em;color:#446752}
       `,
       html:`${scene()}<div class="outline"></div><div class="heading"><p class="overline">Happy Graduation</p><h1>A little surprise for you!</h1>${heart}</div>
-        <img class="code" alt="QR" src="${embedded}"><p class="caption">Cậu quét mã để mở quà nhé!</p>`
+        <img class="code" alt="QR" src="${embedded}"><p class="caption">Chị quét mã để mở quà nhé!</p>`
     })
     let valid=true
     // Kiểm tra cả bản SVG bằng bộ kết xuất độc lập với Chrome.
