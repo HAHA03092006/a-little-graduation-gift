@@ -407,7 +407,13 @@ function letter(){
 function finale(){
   const epoch=step
   const dedication=esc(data.dedication).replace(/^(.+?,) /,'<span>$1</span> ')
+    .replace(/💖$/u,'<span class="pink-heart">$&</span>')
   scene.innerHTML=`<div class="heartSky"></div>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <filter id="pink-heart" color-interpolation-filters="sRGB">
+      <feColorMatrix values="1.14 0 0 0 0  .38 .62 -.12 0 0  .65 -.7 .72 0 0  0 0 0 1 0"/>
+    </filter>
+  </svg>
   <section class="last"><h1>${dedication}</h1>
   <div class="lastlinks"><button data-go="home">${icon(RotateCcw)} Xem lại hành trình</button>
   <button data-go="gallery">${icon(Images)} Xem toàn bộ ảnh</button>

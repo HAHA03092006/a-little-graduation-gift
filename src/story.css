@@ -94,6 +94,7 @@ body[data-scene="end"] #mascot{width:min(21dvh,25vw);height:auto;aspect-ratio:1;
 .last{color:#fffbe0;width:95%;top:60%;animation:line 1.25s 2.65s both}
 .last h1{font:650 clamp(28px,min(3.55vw,5.1dvh),56px)/1.28 var(--hand);text-wrap:balance;max-width:20em;margin:auto}
 .last h1 span{display:block}
+.last h1 .pink-heart{display:inline-block;filter:url(#pink-heart)}
 .lastlinks{display:flex;justify-content:center;gap:12px;margin:4.5dvh 0 2dvh}
 .lastlinks button{gap:8px;min-height:47px;padding:0 18px;color:var(--green);font-size:14px;font-weight:500}
 @media(max-width:740px),(max-aspect-ratio:4/5){
