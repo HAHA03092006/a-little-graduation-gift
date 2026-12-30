@@ -80,7 +80,7 @@ function showBrand(name){
   if(brand.previousElementSibling!==mark)brand.previousElementSibling.replaceWith(mark)
 }
 let mascot, data, ctx, album, speechTimer, clicks=0, step=0
-const links=[['home','Tâm thư',Flower2],['tour','Miền ký ức',Orbit],['book','Sổ kỉ niệm',BookOpen],['gallery','Thư viện ảnh',Images],['letter','Lá thư',Mail],['end','Chương mới',Stars]]
+const links=[['home','Lời chúc',Flower2],['tour','Miền ký ức',Orbit],['book','Sổ kỉ niệm',BookOpen],['gallery','Thư viện ảnh',Images],['letter','Tâm thư',Mail],['end','Chương mới',Stars]]
 initAudio()
 function toggle(open=false){
   menu.innerHTML=icon(open?X:Menu)
@@ -417,7 +417,7 @@ function finale(){
   <section class="last"><h1>${dedication}</h1>
   <div class="lastlinks"><button data-go="home">${icon(RotateCcw)} Xem lại hành trình</button>
   <button data-go="gallery">${icon(Images)} Xem toàn bộ ảnh</button>
-  <button data-go="letter">${icon(Mail)} Đọc lại lá thư</button></div></section>`
+  <button data-go="letter">${icon(Mail)} Đọc lại tâm thư</button></div></section>`
   const heart=$('.heartSky')
   const list=[...new Set([...data.favorite,...data.hero,...data.photos.map(p=>p.id)])]
   for(let i=0;i<30;i++){

@@ -41,7 +41,7 @@ function control(symbol, title, run, cls = 'icon') {
 
 function onward(ctx, scene) {
   const book = scene === 'book'
-  const title = book ? 'Mở sổ kỉ niệm' : 'Đến lá thư'
+  const title = book ? 'Mở sổ kỉ niệm' : 'Đến tâm thư'
   const button = control(book ? BookOpen : Mail, title, () => ctx.go(scene), 'next')
   button.append(title)
   return button
