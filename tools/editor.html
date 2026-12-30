@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Chăm vườn · The Little Graduation Garden</title>
+  <link href="/editor.css" rel="stylesheet">
+  <script type="module" src="/editor.js"></script>
+</head>
+<body>
+  <header>
+    <div class="heading">
+      <div><small>THE LITTLE GRADUATION GARDEN</small><h1>Sổ tay người tặng</h1></div>
+      <div class="actions">
+        <button id="undo" disabled>Khôi phục</button>
+        <a id="preview" target="_blank" rel="noopener noreferrer">Xem bản đã lưu ↗</a>
+        <button class="primary" id="save" disabled>Lưu thay đổi</button>
+      </div>
+    </div>
+    <div class="controls">
+      <nav aria-label="Nội dung chỉnh sửa">
+        <button data-page="words" aria-pressed="true">Lời chúc</button>
+        <button data-page="letter">Lá thư</button>
+        <button data-page="photos">Bộ ảnh</button>
+        <button data-page="book">Sổ kỷ niệm</button>
+        <button data-page="settings">Mật khẩu và nhạc</button>
+      </nav>
+      <output id="status" role="status">Đang mở sổ…</output>
+    </div>
+  </header>
+  <main hidden>
+    <section id="words">
+      <h2>Tặng một người đặc biệt</h2>
+      <p>Các ô tên và ngày có thể để trống. Tiêu đề riêng chỉ xuất hiện sau khi mở quà.</p>
+      <div class="panel three">
+        <label>Người nhận<input data-field="recipient" autocomplete="off"></label>
+        <label>Người gửi<input data-field="sender" autocomplete="off"></label>
+        <label>Ngày tốt nghiệp<input data-field="date" autocomplete="off"></label>
+      </div>
+      <div class="two">
+        <div class="panel">
+          <h3>Khoảnh khắc mở quà</h3>
+          <label>Tiêu đề thẻ trình duyệt<input data-field="title"></label>
+          <label>Tiêu đề chính<input data-field="headline"></label>
+          <label>Lời chào<textarea data-field="intro" rows="2"></textarea></label>
+          <label>Lời chúc<textarea data-field="wish" rows="3"></textarea></label>
+        </div>
+        <div class="panel">
+          <h3>Chặng đường tiếp theo</h3>
+          <label>Tiêu đề kết thúc<input data-field="ending"></label>
+          <label>Lời chúc cuối<textarea data-field="finalWish" rows="3"></textarea></label>
+          <label>Lời đề tặng cuối cùng<textarea data-field="dedication" rows="2"></textarea></label>
+        </div>
+      </div>
+      <div class="panel">
+        <label>Những điều Ếch nhỏ sẽ nói, mỗi câu một dòng<textarea data-field="frog" rows="8"></textarea></label>
+      </div>
+    </section>
+    <section id="letter" hidden>
+      <h2>Gấp một lá thư</h2>
+      <p>Xuống dòng giữa các đoạn. Bên phải là bản đọc thử cập nhật theo từng chữ cậu gõ.</p>
+      <div class="two">
+        <div class="panel">
+          <label>Nội dung<textarea data-field="letter" rows="22" maxlength="50000"></textarea></label>
+          <label>Chữ ký<textarea data-field="signature" rows="2"></textarea></label>
+        </div>
+        <article class="sheet">
+          <div id="body"></div>
+          <div id="sign"></div>
+        </article>
+      </div>
+    </section>
+    <section id="photos" hidden>
+      <h2>Những mảnh ký ức</h2>
+      <p>Kéo một ảnh đến vị trí mới hoặc dùng hai mũi tên. Chọn ảnh bằng các ô bên dưới. Có thể đổi thứ tự từng danh sách bằng cách sắp lại mã ảnh, ngăn cách bằng dấu phẩy.</p>
+      <div class="panel">
+        <label>Màn hình chính, từ 12 đến 20 ảnh<input data-field="hero" spellcheck="false"></label>
+        <label>Ảnh nổi bật, ít nhất 2 ảnh<input data-field="favorite" spellcheck="false"></label>
+      </div>
+      <div class="listing"><strong id="summary"></strong><button id="showCover">Tìm ảnh bìa</button></div>
+      <datalist id="categories"></datalist>
+      <div id="grid"></div>
+      <template id="card">
+        <article class="card" draggable="true">
+          <img draggable="false" alt="">
+          <div class="row"><strong></strong><button title="Lùi một vị trí">←</button><button title="Tiến một vị trí">→</button></div>
+          <label>Danh mục<input list="categories" maxlength="60"></label>
+          <div class="roles">
+            <label><input type="radio" name="cover">Bìa</label>
+            <label><input type="checkbox" name="hero">Chính</label>
+            <label><input type="checkbox" name="favorite">Nổi bật</label>
+          </div>
+        </article>
+      </template>
+    </section>
+    <section id="book" hidden>
+      <h2>Sáu trang lưu niệm</h2>
+      <p>Giữ nguyên số ảnh trên mỗi trang. Nhập các mã lấy từ mục Bộ ảnh, ngăn cách bằng dấu phẩy.</p>
+      <div id="spreads" class="two"></div>
+    </section>
+    <section id="settings" hidden>
+      <h2>Chìa khóa khu vườn</h2>
+      <div class="two">
+        <div class="panel">
+          <h3>Mật khẩu mở quà</h3>
+          <p>Mỗi cách viết là một mật khẩu riêng. Giữ nguyên số 0 ở đầu và dấu gạch ngang. Có thể nhập tối đa 12 mật khẩu, mỗi mật khẩu tối đa 64 ký tự.</p>
+          <button id="reveal">Hiện mật khẩu</button>
+          <label id="codes" hidden>Nhập mỗi mật khẩu một dòng<textarea data-field="passwords" autocomplete="off" autocapitalize="off" spellcheck="false" rows="8"></textarea></label>
+          <p>Đổi mật khẩu không thay liên kết riêng và không thu hồi được những bản người khác đã tải xuống.</p>
+        </div>
+        <div class="panel">
+          <h3>Nhạc nền</h3>
+          <p id="track"></p>
+          <label>Chọn một bài MP3 tối đa 30 MB<input type="file" id="file" accept="audio/mpeg,.mp3"></label>
+          <p>Tệp mới sẽ được sao chép vào thư mục riêng khi lưu. Tệp gốc vẫn giữ nguyên.</p>
+          <button id="defaultTrack">Dùng nhạc của khu vườn</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>Chỉ trên máy này · Lưu và xem trước trước khi cập nhật GitHub Pages · Dừng trình chỉnh sửa bằng Ctrl+C trong Terminal.</footer>
+</body>
+</html>

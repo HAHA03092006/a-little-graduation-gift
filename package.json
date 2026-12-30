@@ -1,0 +1,31 @@
+{
+  "name": "a-little-graduation-gift",
+  "version": "1.0.0",
+  "description": "The Little Graduation Garden",
+  "scripts": {
+    "test": "node tools/check.mjs",
+    "build": "vite build",
+    "dev": "vite --host 127.0.0.1",
+    "seal": "node tools/seal.mjs",
+    "editor": "node tools/editor.mjs",
+    "qr": "node tools/cards.mjs --qr"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "@fontsource-variable/dancing-script": "^6.0.1",
+    "@fontsource-variable/lora": "^6.0.1",
+    "@fontsource/be-vietnam-pro": "^6.0.1",
+    "lucide": "^1.96.0",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "jsqr": "^1.4.0",
+    "playwright": "^1.66.1",
+    "qrcode": "^1.5.4",
+    "sharp": "^0.35.6",
+    "vite": "^8.4.6"
+  }
+}

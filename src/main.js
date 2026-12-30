@@ -1,0 +1,304 @@
+import '@fontsource-variable/lora'
+import '@fontsource-variable/lora/wght-italic.css'
+import '@fontsource-variable/dancing-script'
+import '@fontsource/be-vietnam-pro/400.css'
+import '@fontsource/be-vietnam-pro/500.css'
+import '@fontsource/be-vietnam-pro/600.css'
+import './style.css'
+import {createElement,Eye,EyeOff,LockKeyhole,Gift,Maximize,Minimize,Menu,X,ArrowRight,ArrowLeft,ArrowDown,BookOpen,Mail,Images,Orbit,Flower2,Heart,Sparkle,RotateCcw,MailOpen,ChevronLeft,ChevronRight,Stars} from 'lucide'
+import {unlock} from './vault.js'
+import {burst,night,ripple} from './air.js'
+import {initAudio,changeMusic,score,softer,sfx} from './sound.js'
+
+const $=s=>document.querySelector(s)
+const scene=$('#scene'), body=document.body, frog=$('#frog'), menu=$('#menu'), nav=$('nav')
+const icon=i=>createElement(i).outerHTML
+const esc=x=>String(x??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]))
+const delay=ms=>new Promise(r=>setTimeout(r,ms))
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+const pick=list=>list[Math.floor(Math.random()*list.length)]
+const chapter=()=>body.dataset.scene
+let mascot, data, ctx, album, speechTimer, clicks=0, step=0
+const links=[['home','Lời chúc',Flower2],['tour','Miền ký ức',Orbit],['book','Sổ kỷ niệm',BookOpen],['gallery','Thư viện ảnh',Images],['letter','Lá thư',Mail],['end','Chương mới',Stars]]
+initAudio()
+function toggle(open=false){
+  menu.innerHTML=icon(open?X:Menu)
+  menu.setAttribute('aria-expanded',String(open));nav.hidden=!open
+}
+menu.onclick=()=>toggle(nav.hidden)
+document.addEventListener('keydown',e=>{if(e.key==='Escape')toggle()})
+document.addEventListener('click',e=>{
+  if(!e.target.closest('nav,#menu'))toggle()
+  let next=e.target.closest('[data-go]')?.dataset.go
+  if(next&&data)go(next)
+  if(e.target.closest('button,a,form,input,nav,dialog'))return
+  if(e.clientY>innerHeight*.36&&['home','gate','letter'].includes(chapter())){
+    ripple(e.clientX,e.clientY);sfx('water')
+  }
+})
+$('#expand').innerHTML=icon(Maximize)
+if(!document.fullscreenEnabled)$('#expand').hidden=true
+$('#expand').onclick=async()=>{
+  try{if(document.fullscreenElement)await document.exitFullscreen()
+  else await document.documentElement.requestFullscreen()}catch{$('#expand').hidden=true}
+}
+document.addEventListener('fullscreenchange',()=>{
+  $('#expand').innerHTML=icon(document.fullscreenElement?Minimize:Maximize)
+  $('#expand').setAttribute('aria-label',document.fullscreenElement?'Thoát toàn màn hình':'Toàn màn hình')
+})
+addEventListener('pointermove',e=>{
+  if(e.pointerType!=='mouse'||reduced.matches||!['gate','home','letter'].includes(chapter()))return
+  body.style.setProperty('--x',e.clientX/innerWidth-.5)
+  body.style.setProperty('--y',e.clientY/innerHeight-.5)
+},{passive:true})
+function speak(text){
+  clearTimeout(speechTimer)
+  const el=$('#speech');el.textContent=text;el.classList.add('say')
+  speechTimer=setTimeout(()=>el.classList.remove('say'),2900)
+}
+frog.onclick=e=>{
+  if(body.classList.contains('unlocked'))return
+  clicks++
+  let b=frog.getBoundingClientRect()
+  if(clicks%5===0){
+    mascot.act('flower');speak('Cả bó hoa này dành cho cậu!');burst(b.x+b.width*.5,b.y+b.height*.5,'hearts');sfx('bell');return
+  }
+  mascot.act(e.clientY<b.top+b.height*.25&&e.clientY!==0?'hat':pick(['wave','jump','clap','heart']))
+  sfx('hop')
+  speak(pick(data?.frog?.length?data.frog:['Hôm nay cậu xinh lắm đó!','Ếch giữ giúp cậu một lá thư nè!','Một chút bí mật, một chút bất ngờ…']))
+}
+const starButton=`<button class="secret" aria-label="Ngôi sao nhỏ">${icon(Sparkle)}</button>`
+function gate(){
+  scene.innerHTML=`<section class="gate">
+  <div class="gatecopy">
+  <div class="title-wrap">${starButton}<h1>A little surprise <em>for you...</em></h1><i>${icon(Sparkle)}</i></div>
+  <p>Có một món quà nhỏ đang chờ cậu mở đó!</p>
+  <form autocomplete="off">
+    <label class="pass">${icon(LockKeyhole)}<input id="password" aria-label="Password" placeholder="Nhập mật khẩu" type="password" autocapitalize="off" spellcheck="false" autocomplete="off" enterkeyhint="go" maxlength="64">
+    <button id="eye" type="button" title="Hiện mật khẩu" aria-label="Hiện mật khẩu">${icon(Eye)}</button></label>
+    <button class="primary unlock" type="submit">${icon(Gift)} <span>Mở quà</span></button>
+    <div id="error" role="status"></div>
+  </form></div></section>`
+  $('.secret').onclick=()=>{speak('Mong hôm nay cậu sẽ mỉm cười thật nhiều!');burst();sfx('bell')}
+  const input=$('#password'), eye=$('#eye'), form=$('form'), error=$('#error')
+  let failures=0, lock=0
+  eye.onclick=()=>{
+    let show=input.type==='password'
+    input.type=show?'text':'password'
+    eye.innerHTML=icon(show?EyeOff:Eye);eye.title=show?'Ẩn mật khẩu':'Hiện mật khẩu';eye.setAttribute('aria-label',eye.title)
+    input.focus()
+  }
+  input.addEventListener('focus',()=>setTimeout(()=>input.scrollIntoView({block:'nearest'}),320))
+  form.onsubmit=async e=>{
+    e.preventDefault()
+    const button=$('.unlock')
+    if(button.disabled)return
+    if(lock>Date.now()){error.textContent='Đợi '+Math.ceil((lock-Date.now())/1000)+' giây rồi thử lại nhé.';return}
+    button.disabled=true;error.textContent=''
+    button.querySelector('span').textContent='Đang mở…'
+    try{
+      let result=await unlock(input.value)
+      if(!result){
+        failures++
+        if(failures%6===0)lock=Date.now()+20000
+        error.textContent=pick(['Ơ kìa, hình như chưa đúng rồi!','Thử lại một lần nữa nhaaa!','Nghĩ kỹ lại xem nàooo!','Chú ếch vẫn chưa cho cậu vào đâu.'])
+        if(failures>=3)error.innerHTML+='<br>Một ngày rất đặc biệt đối với cậu đó.'
+        mascot.act('wrong');sfx('water')
+        if(!reduced.matches)$('.pass').animate([0,-7,7,-5,5,0].map(x=>({transform:'translateX('+x+'px)'})),300)
+        input.select()
+        return
+      }
+      input.blur();input.value=''
+      ctx={...result,go,sfx};data=ctx.content
+      const albumReady=import('./album.js').then(({createAlbum})=>album=createAlbum(ctx))
+      document.title=data.title
+      if(data.music!=='garden.mp3')ctx.music().then(changeMusic).catch(()=>{})
+      data.hero.slice(0,innerWidth<700?6:12).forEach(id=>ctx.url(id).catch(()=>{}))
+      body.classList.add('unlocked')
+      $('#speech').classList.remove('say')
+      mascot.act('unlock');sfx('bell')
+      setTimeout(()=>{burst();sfx('paper')},650)
+      await Promise.all([albumReady,delay(reduced.matches?150:2430)])
+      go('home')
+      body.classList.remove('unlocked')
+    }catch(err){
+      data=null;body.classList.remove('unlocked');mascot.act('idle')
+      error.textContent=/^(Cậu|Cần|Chưa)/.test(err.message)?err.message:'Kết nối bị gián đoạn. Cậu thử lại nhé.'
+    }finally{button.disabled=false;button.querySelector('span').textContent='Mở quà'}
+  }
+}
+async function start(){
+  gate()
+  const loading=$('#loader')
+  let done=0
+  const texts=['Đang chuẩn bị một món quà nhỏ cho cậu…','Đang gom lại những khoảnh khắc đáng nhớ…','Đang nhờ chú ếch chuẩn bị hoa…','Sắp xong rồi, đợi một chút nhaaa!','Mọi thứ đã sẵn sàng rồi đó!']
+  const model=import('./frog.js').then(m=>m.mountFrog(frog)).then(x=>{if(!x)throw Error('3D');mascot=x}).catch(()=>{
+    body.classList.add('flat')
+    frog.innerHTML='<img src="./froggy.png" alt="Ếch cử nhân trên lá sen">'
+    mascot={act(name){
+      frog.firstElementChild.src=name==='flower'?'./bouquet.png':'./froggy.png'
+      if(name!=='idle'&&!reduced.matches)frog.animate([{translate:'0'},{translate:'0 -9%',rotate:'-5deg'},{translate:'0'}],610)
+    }}
+  })
+  const items=[$('#pond img').decode(),document.fonts.load('500 36px "Lora Variable"'),document.fonts.load('600 46px "Dancing Script Variable"'),model]
+  await Promise.all(items.map(p=>p.catch(()=>{}).then(()=>{
+    done++
+    const pct=Math.round(done*100/items.length)+'%'
+    $('#loader output').textContent=pct
+    $('.progress i').style.width=pct
+    $('#loader p').textContent=texts[done]
+  })))
+  loading.classList.add('out');setTimeout(()=>loading.remove(),420)
+}
+function go(name){
+  if(!data||!links.some(l=>l[0]===name))return
+  ++step
+  toggle()
+  $('#speech').classList.remove('say')
+  body.dataset.scene=name
+  menu.hidden=false
+  nav.innerHTML=links.map(([n,label,i])=>`<button data-go="${n}" ${name===n?'aria-current="page"':''}>${icon(i)}${label}</button>`).join('')
+  album.dispose()
+  scene.replaceChildren();scene.scrollTop=0;scene.scrollLeft=0;scene.onwheel=null;scene.className=name+'Scene'
+  score(name);mascot.act(name==='letter'?'flower':'idle')
+  if(name==='home')home()
+  if(name==='tour'||name==='gallery')album[name](scene)
+  if(name==='book')book()
+  if(name==='letter')letter()
+  if(name==='end')finale()
+  if(!reduced.matches)scene.animate([{opacity:.2,transform:'translateY(9px)'},{opacity:1,transform:'none'}],{duration:640,easing:'ease-out'})
+}
+function photo(id,cls,css=''){
+  const p=data.photos.find(p=>p.id===id)
+  const btn=document.createElement('button')
+  btn.className='polaroid '+cls;btn.style.cssText=css
+  btn.setAttribute('aria-label','Xem ảnh '+p.alt)
+  const img=document.createElement('img')
+  img.width=p.width;img.height=p.height;img.alt=p.alt
+  btn.append(img)
+  ctx.url(id).then(src=>{img.src=src}).catch(()=>{img.alt='Chạm để tải lại'})
+  btn.onclick=()=>album.open(id)
+  return btn
+}
+function home(){
+  scene.innerHTML=`<div class="orbit"></div><div class="greeting">
+    <div class="mini">${icon(Flower2)} ${esc(data.date||'A day to remember')} ${icon(Flower2)}</div>
+    <h1>${esc(data.headline)}</h1>
+    ${data.recipient?'<h2>'+esc(data.recipient)+'</h2>':''}
+    <p>${esc(data.intro)}<br>${esc(data.wish)}</p>
+    <button class="primary" data-go="tour">Cùng nhìn lại ngày hôm ấy ${icon(ArrowDown)}</button>
+    </div>`
+  const positions=[[15,42,-10,17],[84,58,11,18],[18,77,8,13],[80,20,-8,14],[34,17,-5,9],[68,85,-7,11],[4,14,10,9],[98,31,13,11],[4,93,-13,12],[92,88,9,10],[37,90,-12,11],[60,9,8,10]]
+  const small=[[20,23,-10,31],[81,79,11,34],[16,80,8,24],[81,20,9,26],[49,15,-6,18],[46,88,-9,24]]
+  const holder=$('.orbit')
+  function paint(){
+    holder.replaceChildren()
+    const mobile=innerWidth<740||innerHeight>innerWidth*1.1
+    const list=mobile?small:positions
+    const ids=[data.cover,...data.hero.filter(x=>x!==data.cover)]
+    list.forEach(([x,y,r,w],i)=>{
+      let node=photo(ids[i%ids.length],'memory m'+i,`left:${x}%;top:${y}%;--angle:${r}deg;--w:${w}vw;--d:${i%3+1};--wait:-${i*1.29}s`)
+      holder.append(node)
+    })
+  }
+  paint()
+  const observer=new ResizeObserver(()=>{if(!holder.isConnected){observer.disconnect();return}paint()})
+  observer.observe(holder)
+  let handle=e=>{if(chapter()!=='home')return;if(e.deltaY>25){scene.onwheel=null;go('tour')}}
+  scene.onwheel=handle
+}
+function book(){
+  let page=0, busy=false
+  scene.innerHTML=`<section class="scrap">
+    <div class="mini">${icon(BookOpen)} Sổ kỷ niệm</div>
+    <div class="book"></div>
+    <div class="pages"><button class="round prev" aria-label="Trang trước">${icon(ChevronLeft)}</button><span></span><button class="round next" aria-label="Trang sau">${icon(ChevronRight)}</button></div>
+    <button class="text-link" data-go="gallery">Xem toàn bộ ảnh ${icon(ArrowRight)}</button>
+  </section>`
+  const el=$('.book')
+  function paint(){
+    const [title,note,a,b]=data.pages[page]
+    el.className='book spread'+page
+    el.innerHTML=`<div class="paper left"><span class="stamp">N° 0${page+1}</span><h2>${esc(title)}</h2></div>
+    <div class="paper right"><p>${esc(note)}</p><img class="sticker" alt="" src="./bouquet.png"></div>`
+    el.firstElementChild.append(photo(a,'tape'))
+    el.lastElementChild.prepend(photo(b,'tape'))
+    $('.pages span').textContent='0'+(page+1)+'  /  0'+data.pages.length
+    $('.prev').disabled=page===0
+    $('.next').title=page===data.pages.length-1?'Mở thư viện':'Trang sau'
+    $('.next').setAttribute('aria-label',$('.next').title)
+  }
+  async function flip(delta){
+    if(busy||page+delta<0)return
+    if(page+delta>=data.pages.length){go('gallery');return}
+    busy=true;sfx('page')
+    const sheet=el.querySelector(delta>0?'.right':'.left')
+    const copy=sheet.cloneNode(true)
+    page+=delta
+    paint()
+    if(!reduced.matches){
+      copy.classList.add('turn');el.append(copy)
+      copy.animate([{transform:'rotateY(0)'},{transform:`rotateY(${-delta*170}deg)`,filter:'brightness(.8)'}],{duration:720,easing:'ease-in-out'}).finished.then(()=>copy.remove())
+      await delay(680)
+    }
+    busy=false
+  }
+  paint()
+  $('.prev').onclick=()=>flip(-1);$('.next').onclick=()=>flip(1)
+  let startX
+  el.ontouchstart=e=>startX=e.touches[0].clientX
+  el.ontouchend=e=>{const d=e.changedTouches[0].clientX-startX;if(Math.abs(d)>42)flip(d<0?1:-1)}
+}
+function letter(){
+  scene.innerHTML=`<section class="letters">
+    <h1>Có vài điều mình muốn nói với cậu...</h1>
+    <div class="desk"></div>
+    <button class="envelope" aria-label="Nhấn để mở thư">
+      <i class="insert"></i><i class="pocket"></i><i class="lid"></i><span class="seal">${icon(Heart)}</span>
+    </button>
+    <button class="primary read">${icon(MailOpen)} Nhấn để mở thư</button>
+  </section>`
+  const node=$('.letters')
+  node.append(photo(data.cover,'print'),photo(data.favorite.at(-1),'print second'))
+  async function read(){
+    if(node.classList.contains('opening'))return
+    node.classList.add('opening');sfx('paper');softer();mascot.act('read')
+    await delay(reduced.matches?0:1250)
+    if(!node.isConnected)return
+    node.classList.add('reading')
+    const lines=data.letter.trim().split(/\r?\n/).filter(x=>x.trim())
+    const paper=document.createElement('article')
+    paper.className='note'
+    paper.innerHTML=`<div class="noteHead">${icon(Flower2)}<button class="skip text-link">Hiện toàn bộ thư ${icon(ArrowDown)}</button></div>
+    ${lines.map((x,i)=>`<p style="--delay:${i*1.48}s">${esc(x)}</p>`).join('')}
+    <address style="--delay:${lines.length*1.48}s">${esc(data.signature)}<br>${esc(data.sender)}</address>
+    <button data-go="end" class="primary">Đến chương tiếp theo ${icon(ArrowRight)}</button>`
+    node.append(paper);scene.scrollLeft=0;scene.scrollTop=0
+    const finish=()=>{paper.classList.add('all');paper.querySelector('.skip').hidden=true}
+    paper.querySelector('.skip').onclick=finish
+    if(reduced.matches)finish()
+    else setTimeout(finish,(lines.length*1.48+1)*1000)
+  }
+  $('.envelope').onclick=$('.read').onclick=read
+}
+function finale(){
+  const epoch=step
+  scene.innerHTML=`<div class="heartSky"></div>
+  <section class="last"><h1>${esc(data.ending)}</h1>
+  <p>${esc(data.finalWish)}</p>
+  <h2>Happy Graduation${data.recipient?', '+esc(data.recipient):''}!</h2>
+  <div class="lastlinks"><button data-go="home">${icon(RotateCcw)} Xem lại hành trình</button>
+  <button data-go="gallery">${icon(Images)} Xem toàn bộ ảnh</button>
+  <button data-go="letter">${icon(Mail)} Đọc lại lá thư</button></div>
+  <small>${esc(data.dedication)}</small></section>`
+  const heart=$('.heartSky')
+  const list=[...new Set([...data.favorite,...data.hero,...data.photos.map(p=>p.id)])]
+  for(let i=0;i<30;i++){
+    let a=i*Math.PI*2/30
+    const x=50+47*Math.sin(a)**3, y=44-3*(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))
+    heart.append(photo(list[i],'sparkPhoto',`left:${x}%;top:${y}%;--a:${Math.cos(a)*12}deg;--lag:${i*.045}s`))
+  }
+  night();setTimeout(()=>{if(epoch===step){mascot.act('hat');sfx('bell')}},2700)
+}
+start()
+

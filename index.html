@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>A Little Graduation Gift For You</title>
+  <meta name="description" content="Có một món quà nhỏ đang chờ cậu khám phá. 🐸">
+  <meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#e4f5e1">
+  <meta property="og:title" content="A Little Graduation Gift For You">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:description" content="Có một món quà nhỏ đang chờ cậu khám phá. 🐸">
+  <meta property="og:image" content="https://haha03092006.github.io/a-little-graduation-gift/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ếch nhỏ đội mũ cử nhân tặng cậu một bó hoa">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" href="./icon.png">
+  <link rel="apple-touch-icon" href="./touch.png">
+  <link rel="preload" as="image" href="./morning.webp" media="(max-aspect-ratio: 4/5)">
+  <link rel="preload" as="image" href="./garden.webp" media="(min-aspect-ratio: 4/5)">
+  <style>body{margin:0;background:#e4f5e1}#loader{position:fixed;inset:0;display:grid;place-content:center;background:#e4f5e1;z-index:100;text-align:center;color:#315e47}</style>
+</head>
+<body data-scene="gate">
+  <div id="loader" role="status">
+    <div class="jump"><img src="./tiny.png" alt=""><i></i><i></i><i></i></div>
+    <p>Đang chuẩn bị một món quà nhỏ cho cậu...</p>
+    <div class="progress"><i></i></div><output>0%</output>
+  </div>
+  <picture id="pond"><source media="(max-aspect-ratio:4/5)" srcset="./morning.webp"><img src="./garden.webp" alt=""></picture>
+  <div class="atmosphere"></div><canvas id="air" aria-hidden="true"></canvas>
+  <header>
+    <div class="brand"><svg width="42" height="42" viewBox="0 0 48 48" aria-hidden="true"><g fill="#497e59"><path d="M23 36Q6 39 2 22Q20 23 23 36M25 36Q43 39 46 22Q28 23 25 36"/></g><g fill="#f2a4a0" stroke="#fffbed" stroke-width="1.7"><path d="M24 35Q7 31 10 13Q26 20 24 35M24 35Q41 31 38 13Q22 20 24 35"/><path d="M24 34Q11 21 24 5Q37 21 24 34" fill="#ffbcb2"/></g><path d="M15 40Q24 43 33 40" stroke="#497e59" fill="none" stroke-width="2" stroke-linecap="round"/></svg><span>The Little<br><strong>Graduation Garden</strong></span></div>
+    <div class="toptools">
+      <div class="audio-controls">
+        <button type="button" id="sound" class="round" title="Bật hoặc tắt nhạc" aria-label="Bật hoặc tắt nhạc"></button>
+        <button type="button" id="levels" aria-label="Điều chỉnh âm lượng" aria-expanded="false"></button>
+        <div id="mixer" hidden><label>Âm lượng <input aria-label="Âm lượng" type="range" min="0" max="100"></label></div>
+      </div>
+      <button type="button" class="round" id="expand" title="Toàn màn hình" aria-label="Toàn màn hình"></button>
+      <button type="button" class="round" id="menu" hidden aria-expanded="false" aria-label="Mở mục lục"></button>
+    </div>
+    <nav hidden aria-label="Mục lục"></nav>
+  </header>
+  <main id="scene"></main>
+  <div id="mascot"><button aria-label="Chạm vào Ếch nhỏ" id="frog" type="button"></button><div id="speech" role="status"></div></div>
+  <div id="flash"></div>
+  <noscript>Hãy bật JavaScript để ghé thăm khu vườn.</noscript>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
+
