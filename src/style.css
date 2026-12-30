@@ -36,9 +36,8 @@ h1,h2,p{margin:0} h1,h2{font-family:var(--serif);font-weight:500}
 #scene.letterScene{isolation:isolate}
 .letters.reading{perspective:none}
 .note{left:50%;translate:-50% 0}
-.greeting p{max-width:540px}
 .greeting h1,.last h1,.letters h1{letter-spacing:-.025em;text-wrap:balance}
-@media(max-width:370px){header{gap:4px}.toptools{flex-shrink:0}body .greeting h1{font-size:8.9vw}body .last h1{font-size:6.9vw}}
+@media(max-width:370px){header{gap:4px}.toptools{flex-shrink:0}body .last h1{font-size:6.9vw}}
 .gate h1 em{margin-left:.08em}
 .last{overflow-wrap:anywhere}
 body:has(.reading) #mascot{pointer-events:none}
@@ -58,6 +57,7 @@ header{position:fixed;z-index:20;display:flex;justify-content:space-between;alig
 .brand svg{filter:drop-shadow(0 1px 3px #fffeec)}
 .brand span{text-shadow:0 0 9px #fffce3,0 1px 2px #fffce3,0 0 16px #fffce3}
 .brand strong{display:block;font:700 26px/1.1 var(--hand);letter-spacing:-.015em;transform:rotate(-3deg);margin-top:1px}
+body[data-scene="book"] .brand span{font-size:1.24em;font-variant-numeric:lining-nums;letter-spacing:.035em}
 .toptools{pointer-events:auto;gap:10px}
 .round,.audio-controls,#mixer,nav,.lastlinks button{background:#fffdf2ed;border:1px solid #fffff1cc;box-shadow:0 4px 16px #2a56341a,0 1px 3px #3b5e4820;border-radius:32px;transition:transform .25s,background .2s}
 .round,.audio-controls button{width:46px;height:46px}
@@ -150,7 +150,7 @@ body:is([data-scene="book"],[data-scene="gallery"],[data-scene="tour"],[data-sce
  header{left:10px;right:10px}
  .toptools{gap:4px}
 }
-@media(orientation:landscape) and (max-height:570px) and (max-width:810px){
+@media(orientation:landscape) and (max-width:1000px){
  .brand{font-size:10px;gap:4px}
  .brand strong{font-size:16px}
  .brand svg{width:32px;height:32px}

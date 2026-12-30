@@ -19,6 +19,29 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const pick=list=>list[Math.floor(Math.random()*list.length)]
 const chapter=()=>body.dataset.scene
 const brand=$('.brand span'), daytimeBrand=brand.innerHTML
+const envelopeMark=$('.brand svg')
+const calendarMark=$('#calendar').content.firstElementChild
+const cameraMark=$('#camera').content.firstElementChild
+function showBrand(name){
+  const words={
+    tour:'Mong chị <strong>luôn vui</strong>',
+    gallery:'Nơi lưu giữ <strong>kỉ niệm</strong>',
+    letter:'Một chút nắng <strong>gửi riêng người</strong>',
+    end:'Mừng chị tui <strong>tốt nghiệp!</strong>'
+  }
+  let mark=envelopeMark
+  if(name==='book'&&data.date){
+    const [day,month]=data.date.split(/[-/.]/)
+    mark=calendarMark
+    mark.querySelector('.day').textContent=day
+    mark.querySelector('.month').textContent=month||''
+    brand.textContent=data.date
+  }else{
+    if(name==='gallery')mark=cameraMark
+    brand.innerHTML=words[name]||daytimeBrand
+  }
+  if(brand.previousElementSibling!==mark)brand.previousElementSibling.replaceWith(mark)
+}
 let mascot, data, ctx, album, speechTimer, clicks=0, step=0
 const links=[['home','Lời chúc',Flower2],['tour','Miền ký ức',Orbit],['book','Sổ kỷ niệm',BookOpen],['gallery','Thư viện ảnh',Images],['letter','Lá thư',Mail],['end','Chương mới',Stars]]
 initAudio()
@@ -74,7 +97,7 @@ function gate(){
   <button class="lily" aria-label="Gọi ếch nhảy lên lá sen"></button>
   <div class="gatecopy">
   <div class="title-wrap">${starButton}<h1>A little surprise <em>for you...</em></h1><i>${icon(Sparkle)}</i></div>
-  <p>Món quà nhỏ nhưng mong người nhận sẽ có được hạnh phúc thật to</p>
+  <p>Món quà nhỏ nhưng mong người sẽ có được hạnh phúc thật to</p>
   <form autocomplete="off">
     <label class="pass">${icon(LockKeyhole)}<input id="password" aria-label="Password" placeholder="Nhập mật khẩu" type="password" autocapitalize="off" spellcheck="false" autocomplete="off" enterkeyhint="go" maxlength="64">
     <button id="eye" type="button" title="Hiện mật khẩu" aria-label="Hiện mật khẩu">${icon(Eye)}</button></label>
@@ -163,7 +186,7 @@ function go(name){
   toggle()
   $('#speech').classList.remove('say')
   body.dataset.scene=name
-  brand.innerHTML=name==='end'?'Mừng chị tui <strong>tốt nghiệp!</strong>':daytimeBrand
+  showBrand(name)
   menu.hidden=false
   nav.innerHTML=links.map(([n,label,i])=>`<button data-go="${n}" ${name===n?'aria-current="page"':''}>${icon(i)}${label}</button>`).join('')
   album.dispose()
@@ -198,14 +221,13 @@ function homePhotos(){
 }
 function home(){
   scene.innerHTML=`<div class="orbit"></div><div class="greeting">
-    <div class="mini">${icon(Flower2)} ${esc(data.date||'Ngày chị nhận bằng')} ${icon(Flower2)}</div>
     <h1>${esc(data.headline)}</h1>
     ${data.recipient?'<h2>'+esc(data.recipient)+'</h2>':''}
-    <p>${esc(data.intro)}<br>${esc(data.wish)}</p>
+    <p>${esc(data.intro)}</p><p>${esc(data.wish)}</p>
     <button class="primary" data-go="tour">Cùng xem lại hôm ấy nhé ${icon(ArrowDown)}</button>
     </div>`
-  const positions=[[16,43,-10,15],[84,57,10,15],[21,72,7,14],[79,28,-8,14],[32,17,-7,8],[68,83,-6,8],[6,25,9,8],[94,32,10,7],[6,76,-10,8],[93,84,8,7],[38,89,-9,8],[62,11,8,6]]
-  const small=[[21,24,-8,26],[79,76,8,26],[22,76,6,26],[79,24,8,26],[50,22,-5,17],[50,79,5,17],[9,14,-10,14],[92,14,12,11],[91,89,9,14],[9,89,-10,11]]
+  const positions=[[16,43,-10,14],[84,57,10,14],[18,72,7,13],[82,28,-8,13],[30,16,-7,8],[70,84,-6,8],[6,25,9,8],[94,32,10,7],[5,78,-10,8],[93,84,8,7],[38,89,-9,8],[62,11,8,6]]
+  const small=[[25,20,-8,23],[75,80,8,23],[24,80,6,23],[75,20,8,23],[50,19,-5,14],[50,81,5,14],[8,14,-10,12],[92,14,12,10],[92,89,9,12],[8,89,-10,10]]
   const ids=homePhotos()
   const holder=$('.orbit')
   function paint(){
@@ -307,13 +329,12 @@ function letter(){
 }
 function finale(){
   const epoch=step
+  const dedication=esc(data.dedication).replace(/^(.+?,) /,'<span>$1</span> ')
   scene.innerHTML=`<div class="heartSky"></div>
-  <section class="last"><h1>${esc(data.finalWish)}</h1>
-  <h2>${esc(data.ending)}</h2>
+  <section class="last"><h1>${dedication}</h1>
   <div class="lastlinks"><button data-go="home">${icon(RotateCcw)} Xem lại hành trình</button>
   <button data-go="gallery">${icon(Images)} Xem toàn bộ ảnh</button>
-  <button data-go="letter">${icon(Mail)} Đọc lại lá thư</button></div>
-  <small>${esc(data.dedication)}</small></section>`
+  <button data-go="letter">${icon(Mail)} Đọc lại lá thư</button></div></section>`
   const heart=$('.heartSky')
   const list=[...new Set([...data.favorite,...data.hero,...data.photos.map(p=>p.id)])]
   for(let i=0;i<30;i++){

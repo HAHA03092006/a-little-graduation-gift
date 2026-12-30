@@ -179,19 +179,13 @@ export function createAlbum(ctx) {
     const resize = new ResizeObserver(arrange)
     resize.observe(grid)
 
-    function recount() {
-      const liked = all.filter(id => hearts.has(id)).length
-      filters.children[options.indexOf(likes)].lastChild.textContent = 'Yêu thích (' + liked + ')'
-      count.textContent = ids.length + ' ảnh'
-    }
-
     function draw() {
       observer.disconnect()
       const photos = list.filter(p => current === null || (current === likes ? hearts.has(p.id) : cat(p) === current))
       ids = photos.map(p => p.id)
       noFav.hidden = ids.length !== 0
       end.hidden = !ids.length
-      recount()
+      count.textContent = ids.length + ' ảnh'
       entries = photos.map((photo, i) => {
         const card = node('article', 'card')
         const frame = control(null, 'Xem ảnh ' + (i + 1) + ' · ' + (photo.alt || cat(photo)), () => open(photo.id, ids), 'thumb')
@@ -208,7 +202,7 @@ export function createAlbum(ctx) {
     }
 
     for (const choice of options) {
-      const title = choice === likes ? 'Yêu thích' : choice || 'Tất cả (' + all.length + ')'
+      const title = choice === likes ? 'Yêu thích' : choice || 'Tất cả'
       const button = control(choice === likes ? Heart : null, title, () => {
         current = choice
         root.scrollTop = 0
@@ -237,7 +231,6 @@ export function createAlbum(ctx) {
       } else {
         const entry = entries.find(([p]) => p.id === id)
         if (entry) mark(entry[2], id)
-        recount()
       }
     }
     cleanup = () => {

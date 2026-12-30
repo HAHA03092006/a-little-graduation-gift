@@ -9,12 +9,12 @@ body[data-scene="home"] .atmosphere{background:radial-gradient(ellipse at center
 .memory.m4,.memory.m5{width:min(var(--w),14dvh)}
 .memory:hover,.polaroid:focus-visible{z-index:4;rotate:0deg;scale:1.18;filter:none;opacity:1}
 @keyframes drift{from{margin-top:-7px}to{margin-top:9px}}
-.greeting{top:49%;transform:translateY(-50%);width:min(53vw,730px);pointer-events:none}
-.greeting h1{font:650 clamp(42px,5.8vw,90px)/1.33 var(--hand);letter-spacing:-.04em;text-shadow:0 3px 20px #fffae6}
-.greeting h2,.last h2{font:500 clamp(24px,2.5vw,42px)/1.36 var(--serif);letter-spacing:-.02em}
-.greeting p,.last p{margin:18px auto 32px;max-width:470px;width:88%;font-size:clamp(14px,1.08vw,18px);line-height:1.85;text-wrap:balance}
+.greeting{top:50%;transform:translateY(-50%);width:min(49vw,740px);pointer-events:none}
+.greeting h1{font:650 min(4.8vw,8.8dvh,84px)/1.24 var(--hand);text-shadow:0 3px 20px #fffae6}
+.greeting h2{font:500 clamp(24px,2.5vw,42px)/1.36 var(--serif);letter-spacing:-.02em}
+.greeting p{max-width:36em;margin:1.6dvh auto 0;width:92%;font-size:clamp(14px,1.1vw,18px);line-height:1.72;text-wrap:pretty}
+.greeting p+p{margin:1.2dvh auto 2.7dvh;font-weight:500;text-wrap:balance}
 .greeting .primary{pointer-events:auto}
-.greeting p{max-width:27em}
 .mini{font:600 12px "Be Vietnam Pro",sans-serif;letter-spacing:.21em;text-transform:uppercase;gap:12px;margin-bottom:16px}
 .mini svg{width:17px;stroke:#658653}
 .scrap{width:100%;height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;background:#feffde42;padding:80px 0 20px}
@@ -39,6 +39,7 @@ body[data-scene="home"] .atmosphere{background:radial-gradient(ellipse at center
 .spread2 .right .tape,.spread4 .right .tape{rotate:-5deg}
 .spread3 .left .stamp{display:none}
 .spread3 .left h2{margin:clamp(17px,3dvh,32px) auto 0}
+.spread5 .left h2{font-size:min(2vw,3.7dvh,32px);margin:1.5dvh auto 2dvh}
 .pages{gap:22px;margin-top:clamp(18px,4dvh,42px);font-size:14px;font-weight:600}
 .text-link{margin:10px auto 0;min-height:42px;gap:8px;font-weight:600;font-size:14px;border-bottom:1px solid #28543866}
 .text-link:hover{color:#ae5735}
@@ -83,15 +84,15 @@ body[data-scene="end"] #mascot{width:min(21dvh,25vw);height:auto;aspect-ratio:1;
 .sparkPhoto{position:absolute;translate:-50% -50%;width:11.8%;aspect-ratio:1;display:flex;align-items:center;padding:3px;rotate:var(--a);animation:arrive 1.45s var(--lag) both;box-shadow:0 2px 10px #fff6c842}
 .sparkPhoto img{height:100%;max-width:100%;background:#fffdf5}
 .sparkPhoto:hover{scale:1.6;z-index:3}
-.last{color:#fffbe0;width:95%;top:56%;animation:line 1.25s 2.65s both}
-.last h1{font:650 clamp(26px,min(3.2vw,4.6dvh),52px)/1.24 var(--hand);text-wrap:balance;max-width:22em;margin:0 auto 1.6dvh}
-.last h2{font-size:clamp(20px,2.85dvh,36px)}
-.lastlinks{display:flex;justify-content:center;gap:12px;margin:3.5dvh 0 2dvh}
+.last{color:#fffbe0;width:95%;top:60%;animation:line 1.25s 2.65s both}
+.last h1{font:650 clamp(28px,min(3.55vw,5.1dvh),56px)/1.28 var(--hand);text-wrap:balance;max-width:20em;margin:auto}
+.last h1 span{display:block}
+.lastlinks{display:flex;justify-content:center;gap:12px;margin:4.5dvh 0 2dvh}
 .lastlinks button{gap:8px;min-height:47px;padding:0 18px;color:var(--green);font-size:14px;font-weight:500}
-.last small{display:block;margin:auto;font:500 clamp(19px,2.65dvh,27px)/1.35 var(--hand);text-wrap:balance;width:92%}
 @media(max-width:740px),(max-aspect-ratio:4/5){
- .greeting{width:97%}.greeting h1{font-size:clamp(33px,9.3vw,65px)}.greeting .mini{font-size:10px;margin:0 0 6px}
- .greeting p{width:79%;font-size:clamp(12px,3.35vw,17px);line-height:1.65;margin:10px auto 18px}
+ .greeting{width:95%}.greeting h1{font-size:min(8.55vw,5.1dvh,60px)}
+ .greeting p{width:93%;font-size:clamp(12px,3.35vw,17px);line-height:1.55;margin:1dvh auto 0}
+ .greeting p+p{margin:1dvh auto 1.8dvh}
  .greeting .primary{font-size:14px;padding:0 21px}
  .memory,.memory.m4,.memory.m5{width:min(var(--w),17dvh)}
  .memory img{max-height:16dvh}
@@ -103,6 +104,8 @@ body[data-scene="end"] #mascot{width:min(21dvh,25vw);height:auto;aspect-ratio:1;
  .paper.right{flex-direction:row;gap:4%;padding:5%;box-shadow:inset 0 9px 14px -12px #4f372788,0 5px #e5d5bd,0 9px #788b5d}
  .paper.right.turn{left:0;top:50%;z-index:4}
  .paper h2{font-size:clamp(17px,4.9vw,24px);margin:0 0 2.5dvh}
+ .spread5 .left h2{font-size:clamp(15px,4.6vw,24px);max-width:100%;margin:0 0 1.8dvh}
+ .spread5 .left .tape img{max-height:14dvh}
  .paper p,.spread1 .right p,.spread5 .right p{font-size:clamp(16px,4.4vw,25px);margin:0;width:44%}
  .stamp{display:none}
  .tape{padding:5px 5px 11px}.tape img{max-height:16dvh;width:100%}
@@ -120,26 +123,25 @@ body[data-scene="end"] #mascot{width:min(21dvh,25vw);height:auto;aspect-ratio:1;
  .note p{font-size:16px;line-height:1.8}.note p:nth-child(2),.note address{font-size:27px}
  .heartSky{width:min(83vw,54dvh);height:min(64vw,39dvh);top:13%}
  body[data-scene="end"] #mascot{width:min(32vw,18dvh);top:min(35vw,24dvh)}
- .last{top:51%}.last h1{font-size:clamp(22px,min(6.9vw,3.4dvh),41px);max-width:16em}
+ .last{top:54%}.last h1{font-size:clamp(20px,min(6.25vw,4.2dvh),43px);max-width:17em}
  .lastlinks{margin:2.7dvh auto 1.5dvh;max-width:400px;gap:9px;flex-wrap:wrap}
  .lastlinks button{font-size:12px;padding:0 13px;gap:6px;min-height:43px}.lastlinks button svg{width:16px}
- .last small{font-size:clamp(18px,4.8vw,25px);max-width:24em}
 }
 @media(max-height:620px){
- .greeting .mini{display:none}.greeting h1{line-height:1.1}
- .greeting p{margin:7px auto 11px}
- .last{top:50%}.last h1{margin-bottom:5px}.lastlinks{margin:7px auto;gap:6px}.last small{font-size:16px}
+ .greeting h1{line-height:1.15}
+ .greeting p{margin:6px auto 0;line-height:1.4}
+ .greeting p+p{margin:5px auto 10px}
+ .last{top:53%}.lastlinks{margin:14px auto;gap:6px}
  .lastlinks button{min-height:40px}
  .scrap{padding:67px 0 5px}.scrap .mini{display:none}
 }
 @media(orientation:landscape) and (max-height:570px){
  .memory.m4,.memory.m5{width:min(7vw,11dvh);padding:3px 3px 8px}
- .memory.m4{top:15%!important}
- .memory.m5{top:85%!important}
+ .memory.m4{top:12%!important;left:32%!important}
+ .memory.m5{top:86%!important;left:73%!important}
  .memory:nth-child(n+7){max-height:15dvh;padding:3px 3px 7px}
  .memory:nth-child(n+7) img{max-height:12dvh}
- .greeting p{width:100%}
- .greeting{width:53vw}.greeting h1{font-size:min(5.5vw,9dvh)}.greeting p{font-size:12px}.greeting .primary{font-size:12px;min-height:38px}
+ .greeting{width:51vw}.greeting h1{font-size:min(4.7vw,9dvh)}.greeting p{font-size:clamp(11px,1.45vw,13px);width:100%}.greeting .primary{font-size:12px;min-height:38px}
  .book{flex-direction:row;width:70vw;height:55dvh}.paper,.paper.right{width:50%;height:100%;padding:2%}
  .paper.right.turn{left:50%;top:0}.stamp,.sticker{display:none}
  .paper h2{font-size:15px}.paper p{font-size:16px}
@@ -149,6 +151,12 @@ body[data-scene="end"] #mascot{width:min(21dvh,25vw);height:auto;aspect-ratio:1;
  body[data-scene="letter"] #mascot{width:38dvh;top:59%}
  .heartSky{width:44dvh;height:33dvh;top:11%}
  body[data-scene="end"] #mascot{width:15dvh;top:20%}
- .last{top:48%}.last h1{font-size:min(5.7dvh,3.6vw);max-width:36em}.last h2{font-size:16px}.last small{max-width:100%}
+ .last{top:53%}.last h1{font-size:min(6.1dvh,3.6vw);max-width:36em}
  .lastlinks{max-width:none}.lastlinks button{min-height:35px;font-size:12px}
+}
+@media(orientation:landscape) and (max-height:360px){
+ .memory.m4,.memory.m5{width:8.4dvh;padding:2px 2px 5px}
+ .memory.m4{top:10%!important}
+ .memory.m5{top:89%!important}
+ .lastlinks button{font-size:11px;gap:4px;padding-inline:10px}
 }

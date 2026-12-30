@@ -364,7 +364,7 @@ function makeStudio(scene) {
   })
   function sprig(x,y,z,angle,r) {
     const origin = V(.041*x,-.101,.04)
-    const fork = V(x*.726,y*.619,z*.684)
+    const fork = V(x*.726,y*.619,abs(x)>.4 ? .171 : z*.684)
     function stalk(a,b,d,color=stem) {
       const center=a.clone().lerp(b,.5)
       ball(bouquet,color,center.x,center.y,center.z,d,d,.5*a.distanceTo(b)+.011,8)
@@ -396,32 +396,73 @@ function makeStudio(scene) {
     }
   }
   for(const args of [
-    [-.422,.283,-.013,.421,.088],[-.283,.392,-.011,1.733,.082],
+    [-.409,.286,.163,.421,.088],[-.283,.392,-.011,1.733,.082],
     [-.078,.456,-.048,.804,.091],[.138,.418,-.04,.508,.079],
-    [.343,.352,-.046,.518,.082],[.447,.226,.024,2.148,.071],
+    [.343,.352,-.046,.518,.082],[.429,.237,.143,2.148,.071],
     [-.234,.264,.13,1.642,.079],[.281,.233,.151,2.317,.084],
     [.067,.306,.126,.034,.077],[-.101,.187,.187,.417,.096],
     [.126,.166,.197,1.421,.081]
   ]) sprig(...args)
 
-  // A bell sleeve rotates with each forearm. The lighter woven band frames
-  // the wide cuff while the fingers stay free for waving and clapping.
-  const sleeve = new T.LatheGeometry([
-    [0,-1.488],[.071,-1.45],[.144,-1.378],[.194,-1.268],[.221,-1.149],
-    [.236,-1.01],[.241,-.822],[.243,-.61],[.247,-.14],
-    [.249,.07],[.25,.085],[.262,.37],[.262,.385],[.26,.444],[.25,.517],
-    [.211,.557],[.169,.538],[.153,.49],[.123,.21],[0,.21]
-  ].map(([x,y])=>new T.Vector2(x,y)),32)
-  const navyCloth=new T.Color(navy), blueTrim=new T.Color(royal)
-  paint(sleeve,(c,x,y,z)=>{
-    const inner = y>.175 && x*x+z*z<.038
-    c.copy(y>.075&&y<.38?blueTrim:navyCloth).multiplyScalar(inner?.285:1-.28*smooth(-.66,-1.3,y))
-  })
-  sleeve.rotateX(PI/2)
+  // Each sleeve is a single closed sweep, including its rolled edge and dark
+  // lining. The stripe is woven into the surface with vertex colours. Sharing
+  // vertices all the way around keeps the highlight continuous at the seam.
+  const cloth = new T.MeshStandardMaterial({vertexColors:true,roughness:.94})
+  const navyCloth = new T.Color(navy), blueTrim = new T.Color(royal)
+  function makeSleeve(side) {
+    const count=48, pos=[], rgb=[], index=[]
+    const ring = (z,r,stripe=0,light=1)=>{
+      const start=pos.length/3
+      const bend=bell((z+.426)/.827,0)*(1-smooth(-.223,.58,z))
+      if(!r){
+        pos.push(side*.054*bend,-.047*bend,z)
+        c.copy(navyCloth).multiplyScalar(light)
+        rgb.push(c.r,c.g,c.b)
+        if(start) for(let j=0;j<count;j++){
+          index.push(start-count+j,start-count+(j+1)%count,start)
+        }
+        return
+      }
+      for(let j=0;j<count;j++){
+        const angle=2*PI*j/count, u=cos(angle), v=sin(angle)
+        pos.push(r*u+side*.054*bend, r*v-.047*bend,z)
+        c.copy(navyCloth).lerp(blueTrim,stripe).multiplyScalar(light)
+        rgb.push(c.r,c.g,c.b)
+        const a=start+j,b=start+(j+1)%count
+        if(start===1) index.push(0,b,a)
+        else index.push(a-count,b-count,a,b-count,b,a)
+      }
+    }
+    for(let i=0;i<=10;i++) {
+      const t=PI*.5*i/10
+      ring(-.901-.59*cos(t),.232*sin(t),0,.66+.34*sin(t))
+    }
+    for(let i=1;i<=17;i++) {
+      const t=i/17
+      ring(-.901+1.02*t,.232+.009*smooth(0,1,t))
+    }
+    ring(.138,.241,1)
+    ring(.26,.241,1)
+    ring(.391,.241,1)
+    ring(.411,.241)
+    for(let i=1;i<=16;i++) {
+      const t=PI*i/16
+      ring(.411+.178*sin(t),.168+.073*cos(t),0,1-.859*smooth(1.26,2.73,t))
+    }
+    ring(.214,.095,0,.14)
+    ring(.214,0,0,.14)
+    const g=new T.BufferGeometry()
+    g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+    g.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
+    g.setIndex(index)
+    g.computeVertexNormals()
+    return g
+  }
   const paws = sides.map(s=>{
     const arm = group(body,'Sleeve')
-    solid(arm,sleeve,paintMat)
-    ball(arm,0x81c56a,0,0,.68,.137,.137,.408,24)
+    solid(arm,makeSleeve(s),cloth)
+    shade(ball(arm,0x81c56a,0,0,.681,.155,.155,.461,24),
+      (x,y,z)=>.41*smooth(.104,-.478,z))
     const hand = group(body,'Paw')
     shade(ball(hand,green,0,0,0,.166,.173,.123,20),
       (x,y,z)=>.41*smooth(.02,-.82,s*x)+.27*smooth(.1,-.9,z))
@@ -463,9 +504,15 @@ function makeStudio(scene) {
   body.children.filter(m=>m.name==='Webbed foot').forEach(m=>batch(m))
   batch(head,[cap,smile,laugh,...eyes.map(({iris})=>iris.parent)])
 
-  const glowGeo = paint(new T.PlaneGeometry(1,1,32,32),(c,x,y)=>{
-    c.setScalar(bell(x*5,y*5))
-  })
+  // Feather opacity rather than RGB, so transparent areas stay clear.
+  const glowGeo = new T.PlaneGeometry(1,1,40,40)
+  const glowPos = glowGeo.attributes.position
+  const glowTint = new T.BufferAttribute(new Float32Array(4*glowPos.count),4)
+  for(let i=0;i<glowPos.count;i++){
+    const r = Math.hypot(glowPos.getX(i),glowPos.getY(i))
+    glowTint.setXYZW(i,1,1,1,exp(-13*r*r)*(1-smooth(.35,.5,r)))
+  }
+  glowGeo.setAttribute('color',glowTint)
   const halo = solid(scene,glowGeo,new T.MeshBasicMaterial({
     color:0xffe493, vertexColors:true, transparent:true, depthWrite:false,
     blending:T.AdditiveBlending
@@ -520,7 +567,8 @@ function makeStudio(scene) {
     letter.visible = hold < .994
     letter.scale.setScalar(present*(1-.997*hold))
     letter.rotation.set(-.118-.332*read,0,-.038+.053*sin(2*clock)*read-.17*wave)
-    letter.position.set(-.114*wave,.486+.182*read+.221*open,.905+.097*read+.2*open)
+    // Keep the envelope corners in front of the cuff throughout the opening.
+    letter.position.set(-.114*wave,.558+.110*read+.149*open,.994+.134*read+.169*open)
     flap.rotation.x = -3.31*read-2.77*open
     note.visible = read>.5
     note.position.y = .196*read
@@ -538,14 +586,15 @@ function makeStudio(scene) {
       const clapIn = clap*(.208+.224*cos(t*15.2))
       const inset=(1-present)*(1-max(hold,hi))
       const x = (.635-.508*inset-.191*heart-.296*flower-clapIn+.551*hi+.129*sin(t*13)*hi)*s-.099*wave
-      const y = .584-.62*inset-.025*s+.035*read+.677*hi+.047*clap+.085*open
-      const z = 1.032+.164*open+.078*read-.431*hi+.054*heart-.061*clap+.095*flower
+      const y = .584-.556*inset-.025*s+.035*read+.677*hi+.047*clap+.085*open
+      const z = 1.032+.273*inset+.20*open+.138*read-.431*hi+.054*heart-.061*clap+.095*flower
       hand.position.set(x,y,z)
       hand.rotation.z = s*.147+hi*(-1.61+.454*sin(t*13))
       hand.rotation.y = s*.412-.566*hi
       arm.position.copy(shoulder).lerp(hand.position,.5)
       arm.scale.z = shoulder.distanceTo(hand.position)*.5
       arm.lookAt(body.localToWorld(hand.position.clone()))
+      hand.position.z += .047*read
     }
     return {zoom,pull:.462*lift+.152*height+.068*shock}
   }

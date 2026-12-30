@@ -68,7 +68,7 @@ function validate(next) {
     return values
   }
   const result = structuredClone(previous)
-  for (const field of ['recipient','sender','date','title','headline','intro','wish','signature','ending','finalWish','dedication']) {
+  for (const field of ['recipient','sender','date','title','headline','intro','wish','signature','dedication']) {
     result[field] = text(next[field], 1000)
   }
   result.letter = text(next.letter, 50000)

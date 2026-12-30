@@ -486,8 +486,10 @@ dialog.ag-viewer {
 @media (max-width: 720px) {
   .ag-gallery { --ag-side: 14px }
   .ag-title { font-size: clamp(27px, 7vw, 38px) }
-  .ag-total { display: none }
-  .ag-intro { margin: 12px 0 4px; gap: 4px }
+  .ag-total { padding: 0; font-size: 12px; text-align: left }
+  .ag-intro { display: grid; grid-template-columns: 1fr auto; margin: 12px 0 4px; gap: 3px; text-align: left }
+  .ag-intro .ag-next { grid-area: 1 / 2 / 3 / 3 }
+  .ag-intro .ag-title { font-size: clamp(21px, 6.8vw, 38px) }
   .ag-toolbar { padding-bottom: 2px; margin-bottom: 8px }
   .ag-filters .ag-filter { font-size: 12px; padding-inline: clamp(9px, 3.2vw, 14px) }
   .ag-filters { gap: 6px; scrollbar-width: none }
