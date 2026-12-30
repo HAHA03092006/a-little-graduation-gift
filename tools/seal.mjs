@@ -18,6 +18,7 @@ export function seal(config=read('content'),refresh=false) {
   const {passwords,...content}=structuredClone(config)
   if(!passwords.length||passwords.some(p=>!p||typeof p!=='string')||new Set(passwords).size!==passwords.length)throw Error('Mật khẩu trống hoặc bị trùng')
   const ids=new Set(content.photos.map(p=>p.id))
+  if(content.letterPhoto && !ids.has(content.letterPhoto))throw Error('Kiểm tra mã ảnh cạnh phong thư')
   if(ids.size!==albumSize||content.photos.length!==albumSize||[...ids].some(x=>!/^([GT])[1-9]\d{0,2}$/.test(x)))throw Error('Kiểm tra danh sách ảnh')
   if(![...content.hero,...content.favorite,content.cover,...content.pages.flatMap(page=>page.slice(2))].every(id=>ids.has(id))||content.hero.length<12||content.favorite.length<2)throw Error('Kiểm tra ảnh được chọn, cần ít nhất 12 ảnh cho trang chính')
   const folder='public/vault'

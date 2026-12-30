@@ -84,6 +84,8 @@ function validate(next) {
     return values
   }
   result.cover = ids([next.cover], 1, 1)[0]
+  const letterPhoto = text(next.letterPhoto ?? '').trim().toUpperCase()
+  result.letterPhoto = letterPhoto ? ids([letterPhoto], 1, 1)[0] : ''
   result.hero = ids(next.hero, 12, 20)
   result.favorite = ids(next.favorite, 2, pool.size)
   if (!Array.isArray(next.photos) || next.photos.length !== pool.size) fail('Kiểm tra số ảnh trong thư viện.')

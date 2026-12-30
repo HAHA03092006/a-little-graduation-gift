@@ -379,7 +379,7 @@ function letter(){
     <button class="primary read">${icon(MailOpen)} Nhấn để mở thư</button>
   </section>`
   const node=$('.letters')
-  node.append(photo(data.cover,'print'),photo(data.favorite.at(-1),'print second'))
+  node.append(photo(data.cover,'print'),photo(data.letterPhoto || data.favorite.at(-1),'print second'))
   let hold
   $('.envelope').onpointerdown=e=>{hold=setTimeout(()=>{burst(e.clientX,e.clientY);sfx('bell')},610)}
   $('.envelope').onpointerup=$('.envelope').onpointercancel=$('.envelope').onpointerleave=()=>clearTimeout(hold)
